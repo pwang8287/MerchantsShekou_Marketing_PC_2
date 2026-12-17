@@ -1,0 +1,15 @@
+.expense-overview {font-variant-numeric:tabular-nums; font-size:var(--font-size-sm);}
+.expense-mix.structure-layout {grid-template-columns:minmax(0, 37fr) minmax(0, 63fr);gap:var(--space-2);}
+.expense-mix .chart-shell {height:var(--property-donut-height);}
+.expense-mix .channel-table-row.expense-clickable {cursor:pointer;}
+.expense-mix .expense-name {display:inline-flex;align-items:center;max-width:100%;vertical-align:middle;}
+.expense-mix .color-dot {flex-shrink:0;}
+.expense-mix .table-viewport {max-height:var(--property-donut-height);overflow:auto;}
+.budget-body strong {min-width:5em;text-align:right;font-weight:600;}
+.budget-summary {background:var(--color-soft);padding:var(--space-3) var(--space-4);border-radius:var(--radius-card);}
+@media(max-width:1450px) {
+  .budget-body {font-size:var(--font-size-xs);}
+}
+.expense-overview .budget-heading {border-top:1px solid var(--color-border);padding-block:var(--space-3);}
+.expense-mix button[aria-pressed="true"] {font-weight:600;}
+.expense-overview .expense-waterfall {height:20rem;}

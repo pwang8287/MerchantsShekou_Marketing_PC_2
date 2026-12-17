@@ -1,0 +1,12 @@
+.channel-tooltip-content { font-family:var(--font-sans); font-size:var(--font-size-xs); font-weight:400; line-height:1.5; color:var(--color-channel-tooltip-text); font-variant-numeric:tabular-nums; }
+.channel-tooltip-dot { display:inline-block; width:.833333em; height:.833333em; margin-right:var(--space-1); border-radius:50%; vertical-align:baseline; }
+.channel-tooltip-dot-1 { background:var(--color-channel-1); }
+.channel-tooltip-dot-2 { background:var(--color-channel-2); }
+.channel-tooltip-dot-3 { background:var(--color-channel-3); }
+.channel-tooltip-dot-4 { background:var(--color-channel-4); }
+.channel-tooltip-dot-5 { background:var(--color-channel-5); }
+.channel-tooltip-dot-6 { background:var(--color-channel-6); }
+.channel-tooltip-dot-7 { background:var(--color-channel-7); }
+.donut-tooltip-dot-accent { background:var(--color-accent); }
+.donut-tooltip-dot-amber { background:var(--color-amber); }
+.donut-tooltip-dot-red { background:var(--color-red); }

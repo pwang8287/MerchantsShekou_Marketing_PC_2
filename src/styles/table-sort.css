@@ -1,0 +1,10 @@
+.table-sort-title { display:inline-flex; align-items:center; gap:var(--space-1); max-width:100%; vertical-align:middle; }
+.table-sort-label { min-width:0; }
+.table-sort-icon { display:inline-block; width:1em; height:1em; flex-shrink:0; fill:var(--color-sort-inactive); }
+.table-sort-icon .active { fill:var(--color-primary); }
+.unit-column-heading,.unit-metric-cell { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.analysis-dimension-selector { display:block; width:100%; }
+.contribution-context { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-3); margin-bottom:var(--space-5); color:var(--color-secondary); font-size:var(--font-size-xs); }
+.contribution-expand,.contribution-expand-placeholder { display:inline-flex; align-items:center; justify-content:center; width:1.5em; height:1.5em; margin-right:var(--space-2); vertical-align:middle; }
+.contribution-expand { border:0; border-radius:var(--radius-small); background:transparent; color:var(--color-secondary); cursor:pointer; }
+.contribution-expand:hover { color:var(--color-primary); background:var(--color-soft); }

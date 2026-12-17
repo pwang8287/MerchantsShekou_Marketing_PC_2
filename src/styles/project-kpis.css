@@ -1,0 +1,23 @@
+.project-kpis .kpi-card:not(.kpi-card-single) .kpi-comparisons { display:grid; grid-template-columns:var(--kpi-column-layout); column-gap:var(--space-2); }
+.project-kpis .kpi-card:not(.kpi-card-single) .kpi-comparison-item { grid-column:1; justify-self:start; }
+.project-kpis .kpi-pair:not(.single) .kpi-data-group:first-child { border-inline-end:1px solid var(--color-border); padding-inline-end:var(--space-1); }
+
+.project-kpis .kpi-data-group { display:grid; grid-template-rows:1fr auto; }
+.project-kpis .kpi-label { gap:var(--space-1); white-space:normal; align-items:flex-start; }
+.project-kpis .kpi-label-text { overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:anywhere; }
+.project-kpis .kpi-progress-line { align-items:flex-start; }
+.project-kpis .kpi-progress-line>span { overflow:visible; text-overflow:clip; white-space:normal; overflow-wrap:anywhere; }
+.project-summary>.panel .info-list li { overflow-wrap:anywhere; }
+
+.project-kpis .kpi-card { --kpi-column-layout:repeat(2,minmax(0,1fr)); }
+.project-kpis .kpi-pair { gap:var(--space-2); }
+.project-summary>.panel { padding:var(--space-3); }
+.project-summary>.panel .info-list span { margin-right:var(--space-1); }
+
+.project-info-ownership { display:flex; flex-wrap:wrap; column-gap:var(--space-5); row-gap:var(--space-1); }
+.project-info-ownership>div { white-space:nowrap; }
+
+@media (max-width: 1500px) {
+  .project-kpis .kpi-card { --kpi-column-layout:minmax(0,1fr) minmax(0,1.15fr); }
+  .project-kpis .kpi-card .kpi-number { font-size:var(--font-size-xl); }
+}

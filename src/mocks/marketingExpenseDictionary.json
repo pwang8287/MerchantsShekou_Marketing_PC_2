@@ -1,0 +1,55 @@
+{
+  "categories": {
+    "management": "营销管理费",
+    "promotion": "推广活动费",
+    "agency": "代理及中介渠道费",
+    "other": "其他"
+  },
+  "subjects": [
+    { "id": "marketingTeam", "name": "营销管理团队费用", "categoryId": "management" },
+    { "id": "siteManagement", "name": "案场管理费", "categoryId": "management" },
+    { "id": "contentService", "name": "内容服务费", "categoryId": "promotion" },
+    { "id": "mediaAdvertising", "name": "媒体广告费", "categoryId": "promotion" },
+    { "id": "marketingEvents", "name": "营销活动费", "categoryId": "promotion" },
+    { "id": "customerDevelopment", "name": "客户拓展费用", "categoryId": "promotion" },
+    { "id": "displayPackaging", "name": "展示包装费", "categoryId": "promotion" },
+    { "id": "publicityMaterials", "name": "宣传物料", "categoryId": "promotion" },
+    {
+      "id": "salesSite",
+      "name": "销售现场费用",
+      "categoryId": "promotion",
+      "children": [
+        { "id": "customerReception", "name": "客户接待服务类" },
+        { "id": "otherAndSetup", "name": "其他费用、开办费用" }
+      ]
+    },
+    {
+      "id": "salesPromotion",
+      "name": "促销费用",
+      "categoryId": "promotion",
+      "children": [
+        { "id": "salesIncentives", "name": "赠送物业费、邮轮协同、首付补贴、荟豆费用" },
+        { "id": "customerGifts", "name": "客户关系礼品费用" }
+      ]
+    },
+    { "id": "salesAgency", "name": "销售代理费", "categoryId": "agency" },
+    { "id": "brokerChannel", "name": "中介渠道费", "categoryId": "agency" },
+    { "id": "referralMarketing", "name": "全民营销", "categoryId": "agency" },
+    { "id": "otherAgency", "name": "其他服务代理", "categoryId": "agency" },
+    { "id": "projectSalesTeam", "name": "项目销售团队费用", "categoryId": "other" },
+    { "id": "vacantProperty", "name": "空置房管理费", "categoryId": "other" },
+    { "id": "brandSupport", "name": "品牌支持费、招商会、其他等", "categoryId": "other" }
+  ],
+  "totals": {
+    "incurred": {
+      "name": "已发生费用（不含空置房）",
+      "categoryIds": ["management", "promotion", "agency", "other"],
+      "excludeSubjectIds": ["vacantProperty"]
+    },
+    "nonTransaction": {
+      "name": "非成交费用",
+      "categoryIds": ["management", "promotion"],
+      "excludeSubjectIds": ["salesPromotion"]
+    }
+  }
+}

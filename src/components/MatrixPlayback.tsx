@@ -1,0 +1,9 @@
+import { Button,ConfigProvider,Slider,Segmented,Tooltip } from 'antd';
+import { PauseOutlined } from '@ant-design/icons';
+import type { MatrixPlaybackState } from '../hooks/useMatrixPlayback';
+import { matrixControlTheme } from '../utils/matrixControlTheme';
+import { matrixTemporalLabel } from '../utils/matrixTemporalLabel';
+function PlayIcon(){return <svg className="matrix-play-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5.5C8 4.7 8.9 4.2 9.6 4.6L19 10.5C20.1 11.2 20.1 12.8 19 13.5L9.6 19.4C8.9 19.8 8 19.3 8 18.5V5.5Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/></svg>;}
+export function MatrixPlayback({state}:{state:MatrixPlaybackState}){
+ return <ConfigProvider theme={matrixControlTheme()}><div className="matrix-playback"><Tooltip title={state.selected?'播放选中气泡的位置变化':'请先点击一个气泡'}><Button className="matrix-play-button" shape="circle" type="primary" aria-label={state.playing?'暂停月度回放':'播放月度回放'} aria-pressed={state.playing} disabled={!state.selected} icon={state.playing?<PauseOutlined/>:<PlayIcon/>} onClick={state.play}/></Tooltip><div className="matrix-timeline-track"><Slider aria-label="月度回放进度" min={0} max={state.count-1} step={1} value={state.frame} onChange={state.seek} tooltip={{formatter:value=>state.history[value??0]?.month||''}}/><div className="matrix-timeline-labels">{state.history.map((item,index)=><Button key={item.month} type="text" className={state.frame===index?'current':''} title={item.month} aria-label={`回放至${item.month}`} aria-pressed={state.frame===index} onClick={()=>state.seek(index)}>{matrixTemporalLabel(index,state.count)}</Button>)}</div></div><Segmented className="matrix-segment" size="small" options={[{label:'3个月',value:3},{label:'6个月',value:6},{label:'1年',value:12}]} value={state.count} onChange={value=>state.setCount(Number(value))}/></div></ConfigProvider>;
+}

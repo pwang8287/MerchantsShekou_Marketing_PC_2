@@ -1,0 +1,18 @@
+.project-analysis {display:grid;grid-template-columns:minmax(0, 54fr) minmax(0, 46fr);gap:var(--space-4);}
+.project-analysis .business-table>.panel-heading {grid-template-columns:1fr;gap:var(--space-3);}
+.project-analysis .table-tools {justify-content:space-between;flex-wrap:wrap;gap:var(--space-2);}
+.project-analysis .table-tools .search-input {flex:1 1 9rem;}
+.project-analysis .table-actions {gap:var(--space-2);}
+.project-analysis .project-choice {cursor:pointer;}
+.project-analysis .project-choice:is(:hover,.selected)>.project-metric-cell {background:var(--color-soft);}
+.project-analysis .project-choice.selected>.project-metric-cell:first-child {box-shadow:inset var(--space-1) 0 var(--color-primary);}
+.project-analysis .project-choice:focus-visible {outline:2px solid var(--color-primary);outline-offset:-2px;}
+.project-attribution>.panel-heading>div:first-child {flex-shrink:0;}
+.project-attribution .expense-waterfall {height:var(--conversion-comparison-chart-min-height);}
+.project-attribution .attribution-card {min-width:0;padding:var(--space-2);}
+.project-attribution .attribution-card .caption {white-space:nowrap;}
+@media(max-width:1450px){
+ .project-analysis .table-tools {gap:var(--space-1);}
+ .project-analysis .table-tools .search-input {flex-basis:8rem;}
+ .project-attribution .attribution-card strong {font-size:var(--font-size-base);}
+}

@@ -1,0 +1,79 @@
+:root {
+ /* 原型已有：页面主色、背景、文本、三项指标色及渠道色。 */
+ --color-transparent:transparent; --color-primary:#2873ed; --color-surface:#ffffff; --color-canvas:#f4f7fb;
+ --color-text:#1c2b37; --color-muted:#667380; --color-secondary:#7b8aa3;
+ --color-border:#dfe7f2; --color-grid:#dce6f4; --color-soft:#f3f7ff;
+ --color-accent:#4085ff; --color-visits:#1caac0; --color-subscriptions:#7770ed; --color-contracts:#9c79d4;
+ --color-red:#ff4d61; --color-green:#00a783; --color-amber:#f8b53d;
+ --color-channel-1:#4d88ff; --color-channel-2:#faa073; --color-channel-3:#8cc982;
+ --color-channel-4:#aa87eb; --color-channel-5:#e981bd; --color-channel-6:#4fc2b3; --color-channel-7:#e9b863;
+ --color-bubble-1:#486de6; --color-bubble-2:#8b50f5; --color-bubble-3:#16b98a;
+ --color-bubble-4:#ffa633; --color-bubble-5:#e13ccf; --color-bubble-6:#34ade2; --color-bubble-7:#ef642f;
+ --color-funnel-1:#a5c3fa; --color-funnel-2:#79a5f1; --color-funnel-3:#4e8aee;
+ --color-risk-bg:#fff5f7; --color-neutral-bg:#fffcf2; --color-good-bg:#f0faf6;
+ /* 派生：焦点、状态底色、均值柱和阴影，以原型颜色透明度派生。 */
+ --color-danger-bg:#fff0f2; --color-success-bg:#e6f6f0; --color-average:#d4dfef;
+ --color-history:#aab7c9; --color-history-alt:#ced5df; --color-focus:rgba(40,115,237,.22);
+ --shadow-panel:0 1px 3px rgba(28,43,55,.04); --shadow-float:0 12px 36px rgba(28,43,55,.15);
+ --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC","Noto Sans SC","Noto Sans CJK SC","Source Han Sans CN",sans-serif;
+ /* 原型已有：渠道提示框文字与边框；阴影沿用旧版ECharts默认值。 */
+ --color-channel-tooltip-text:#435775; --color-channel-tooltip-border:#dce5f2; --shadow-channel-tooltip:0 0 10px rgba(0,0,0,.2);
+ /* 原型已有：12/14/16/18/20/24 字号；语义字号按旧版用途归并，非合规字号向上取档。 */
+ --font-size-xs:12px; --font-size-sm:14px; --font-size-base:16px; --font-size-lg:18px; --font-size-xl:20px; --font-size-metric:24px;
+ /* 原型已有：用户指定业态标签和单位使用12档。 */
+ --font-size-property-label:var(--font-size-xs);
+ /* 派生：环内合计从20档起，按内圈容量选择更小的规范档位。 */
+ --font-size-property-total:var(--font-size-xl);
+ --font-size-body:var(--font-size-xs); --font-size-control:var(--font-size-xs);
+ --font-size-nav:var(--font-size-sm); --font-size-brand:var(--font-size-base);
+ --font-size-section:var(--font-size-base); --font-size-card:var(--font-size-sm);
+ --font-size-funnel:var(--font-size-xl); --font-size-efficiency:22px;
+ --font-size-stat:var(--font-size-metric);
+ /* 原型已有：更新时间9、控件间距10、组织触发器14、返回入口20及筛选控件颜色。 */
+ --space-updated:9px; --space-control:10px; --space-trigger:14px; --space-project-return:20px;
+ --color-filter-border:#86a9f6; --color-filter-text:#4f78c9; --color-filter-search:#f5f9fc;
+ /* 原型已有：组织面板选中态、文本及图标颜色。 */
+ --color-org-text:#4a5e7a; --color-org-selected:#4879d1; --color-org-icon:#9aacc2; --color-org-root:#5484ed; --color-org-hover:#f7faff; --color-org-selected-bg:#f0f5ff;
+ /* 原型已有：指标卡渐变背景、三项浅底、14内边距、12间距、10圆角和168最小高度。 */
+ --color-kpi-end:#f8faff; --color-kpi-visits-tint:#edf9fb; --color-kpi-subscriptions-tint:#f2f1ff; --color-kpi-contracts-tint:#f7f2fc;
+ --space-page-inline:28px; --kpi-padding:14px; --kpi-gap:12px; --kpi-radius:10px; --kpi-min-height:168px; --kpi-compact-min-height:128px; --kpi-stripe-height:3px;
+ /* 派生：从指标色向透明渐隐，暗色终点随画布切换。 */
+ --kpi-surface-gradient:linear-gradient(135deg,var(--color-surface) 45%,var(--color-kpi-end));
+ --kpi-stripe-end:transparent;
+ /* 原型已有：效率区块左右16、单项左右20、详情单项8、数值上距5。派生：21字号取22；上下留白12、标题下距8，用于抵消规范字号增高。 */
+ /* 原型已有：用户确认首页效率区块外框最小高度112（含边框），内容可撑高。 */
+ --efficiency-min-height:112px;
+ /* 派生：表内滚动上限按20行、每行最多48预留；实际内容超过上限才启用。 */
+ --table-body-max-height:960px;
+ /* 原型已有：用户确认营销转化对比外框354；派生：图表保留240最小可读高度，内容可撑高。 */
+ --conversion-comparison-min-height:354px; --conversion-comparison-chart-min-height:240px;
+ --efficiency-padding-block:12px; --efficiency-heading-gap:8px; --efficiency-padding-inline:16px; --efficiency-item-padding:20px; --efficiency-detail-item-padding:8px; --efficiency-detail-value-gap:5px;
+ /* 原型已有：渠道抽屉紧凑漏斗每层52、层间8，窄容器时宽度上限450。 */
+ --funnel-compact-stage-height:52px; --funnel-compact-max-width:450px;
+ /* 原型已有：当前九宫格轴线、分隔线、标签及三列底色；提示框最小内容宽250。 */
+ --color-matrix-axis:#666666; --color-matrix-grid:#9dafc9; --color-matrix-label:#71809a;
+ --color-matrix-risk-bg:#fff5f7; --color-matrix-neutral-bg:#fdfbf2; --color-matrix-good-bg:#f1faf6;
+ --color-matrix-risk:#ff527b; --color-matrix-neutral:#f5b900; --color-matrix-good:#00c48c;
+ --matrix-tooltip-width:250px; --matrix-chart-height:520px;
+ /* 派生：轨迹实心节点加大至8档，提升与虚线的区分度。 */
+ --matrix-trajectory-point-size:var(--space-2);
+ /* 原型已有：完整城市分类色板、播放禁用色、时间轴边框与滑块色。 */
+ --color-bubble-8:#14a597; --color-bubble-9:#9d26c8; --color-bubble-10:#e52e80; --color-bubble-11:#42c83d; --color-bubble-12:#3d32d8; --color-bubble-13:#30c5cc; --color-bubble-14:#c8d52d; --color-bubble-15:#d19318; --color-bubble-16:#21a04c;
+ --color-playback-disabled:#cbd5e1; --color-playback-border:#cdddff; --color-playback-handle:#409eff; --color-project-label:#536985;
+ --matrix-playback-min-height:78px; --matrix-playback-gap:18px; --matrix-playback-padding:14px;
+ --shadow-playback:0 2px 5px rgba(51,65,85,.1);
+ /* 原型已有：结构／归因选择器浅灰底、深色文字、5圆角及选中阴影。 */
+ --color-analysis-switch-bg:#f5f6f8; --color-analysis-switch-selected:#26394f; --radius-analysis-switch:5px; --shadow-analysis-switch:0 1px 4px rgba(0,0,0,.063);
+ /* 原型已有：业态分布环形图246、柱图190、区块354；0.9:1:1三栏与24宽引导箭头。 */
+ --property-donut-height:246px; --property-bar-height:190px; --property-panel-min-height:354px; --property-arrow-width:24px; --property-header-min-height:40px;
+ /* 原型已有：表格未激活排序箭头颜色。 */
+ --color-sort-inactive:#a8abb2;
+ --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px;
+ --section-tab-border-width:3px;
+ /* 派生：截图按桌面逻辑尺寸还原的月份面板几何。 */
+ --month-panel-width:20.125rem; --month-panel-header:3.375rem; --month-panel-row:4rem; --month-panel-inline:.75rem; --month-panel-bottom:.875rem; --month-selection-width:3.375rem; --month-selection-height:2.25rem;
+ --radius-month-selection:999px; --radius-small:4px; --radius-card:8px; --radius-panel:12px;
+}
+[data-theme="dark"] { --color-channel-tooltip-text:var(--color-text); --color-channel-tooltip-border:var(--color-border); --color-sort-inactive:var(--color-secondary); --color-analysis-switch-bg:var(--color-canvas); --color-analysis-switch-selected:var(--color-text); --color-playback-border:var(--color-border); --color-project-label:var(--color-text); --color-matrix-axis:var(--color-muted); --color-matrix-grid:var(--color-border); --color-matrix-label:var(--color-secondary); --color-matrix-risk-bg:var(--color-soft); --color-matrix-neutral-bg:var(--color-soft); --color-matrix-good-bg:var(--color-soft); --color-kpi-end:var(--color-soft); --color-kpi-visits-tint:var(--color-soft); --color-kpi-subscriptions-tint:var(--color-soft); --color-kpi-contracts-tint:var(--color-soft); --color-org-text:var(--color-text); --color-org-selected:var(--color-primary); --color-org-icon:var(--color-secondary); --color-org-root:var(--color-primary); --color-org-hover:var(--color-soft); --color-org-selected-bg:var(--color-soft); --color-filter-border:var(--color-border); --color-filter-text:var(--color-text); --color-filter-search:var(--color-canvas); --color-surface:#182430; --color-canvas:#101922; --color-text:#e4edf5; --color-muted:#a3b3c2; --color-secondary:#95a6b9; --color-border:#314256; --color-soft:#23354c; --color-grid:#34455a; }
+
+:root { --font-size-title:var(--font-size-xl); }
