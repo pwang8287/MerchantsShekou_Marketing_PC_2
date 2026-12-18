@@ -61,7 +61,7 @@ test('历史播放仅替换选中对象，其他对象位置不变',()=>{
 test('分页排序处理完整结果，筛选后总数正确；CSV使用导出时刻',()=>{
  const query={kind:'project' as const,filter,search:'',stage:'全部',page:1,pageSize:2,sortField:'amount',sortOrder:'descend' as const};
  const first=queryMockTable(query),second=queryMockTable({...query,page:2});
- assert.equal(first.total,8);assert.equal(first.items.length,2);assert.notEqual(first.items[0].id,second.items[0].id);assert.ok(first.items[1].amount>=second.items[0].amount);
- assert.equal(queryMockTable({...query,search:'深圳'}).total,1);
+ assert.equal(first.total,30);assert.equal(first.items.length,2);assert.notEqual(first.items[0].id,second.items[0].id);assert.ok(first.items[1].amount>=second.items[0].amount);
+ assert.equal(queryMockTable({...query,search:'深圳'}).total,2);
  assert.equal(csvFilename('项目数据明细',['深圳','全部'],new Date(2026,10,11,13,5,9)),'项目数据明细_深圳_全部_20261111130509.csv');
 });

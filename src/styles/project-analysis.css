@@ -16,3 +16,16 @@
  .project-analysis .table-tools .search-input {flex-basis:8rem;}
  .project-attribution .attribution-card strong {font-size:var(--font-size-base);}
 }
+.project-analysis .marketing-summary .project-metric-cell { font-weight: 500; }
+.project-analysis .marketing-summary:hover .project-metric-cell { background: var(--color-soft); }
+.project-analysis .marketing-summary { cursor: pointer; }
+
+.project-analysis .marketing-row-name {
+  display:inline-flex; align-items:center; gap:var(--space-1); vertical-align:middle;
+  max-width:calc(100% - 4rem);
+}
+.project-analysis .marketing-row-name button { flex-shrink:0; }
+
+.project-analysis .project-attribution {
+  position:sticky; top:var(--space-4); align-self:start;
+}

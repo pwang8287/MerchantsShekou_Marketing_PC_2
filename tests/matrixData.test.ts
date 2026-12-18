@@ -4,9 +4,9 @@ import { records,projects } from '../src/mocks/data';
 import { compactMatrixRecords } from '../src/mocks/matrixData';
 import { splitAdvisorRecords } from '../src/mocks/advisors';
 import { summarize } from '../src/utils/metrics';
-test('多维模拟保留8项目、每项目5顾问及两年月份，压缩明细并守恒',()=>{
+test('多维模拟保留30项目、每项目5顾问及两年月份，压缩明细并守恒',()=>{
  const compact=compactMatrixRecords(records);
- assert.equal(projects.length,8);
+ assert.equal(projects.length,30);
  assert.ok(compact.length<records.length);
  assert.deepEqual([...new Set(compact.map(row=>row.period.slice(0,4)))].sort(),['2025','2026']);
  const advisors=splitAdvisorRecords(compact);

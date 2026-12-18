@@ -20,22 +20,27 @@ function waterfallOption(analysis:Analysis,unit:string,digits:number):EChartsOpt
     {name:analysis.currentLabel,value:analysis.current,base:0,delta:null}];
   const labels = entries.map(({delta,value})=>(delta && delta>0?'+':'')+fmt(delta??value,digits));
   const chart=chartBase();
-  return {...chart,grid:{left:8,right:20,top:40,bottom:8,containLabel:true},
+  const scroll = entries.length > 10;
+  return {...chart,grid:{left:8,right:20,top:40,bottom:scroll?34:8,containLabel:true},
+    dataZoom:scroll?[{type:'slider',xAxisIndex:0,startValue:0,endValue:8,bottom:0,
+      height:18,showDetail:false,showDataShadow:false,brushSelect:false,
+      borderColor:token('color-border'),fillerColor:token('color-soft')}]:[],
+
     tooltip:{...chart.tooltip as TooltipComponentOption,trigger:'item',renderMode:'richText',
       formatter:p=>{const i=Array.isArray(p)?p[0].dataIndex:p.dataIndex;return entries[i].name+'  '+labels[i]+' '+unit;}},
-    xAxis:{...chart.xAxis as object,data:entries.map(item=>item.name),axisLabel:{rotate:36,interval:0,hideOverlap:true}},
+    xAxis:{...chart.xAxis as object,data:entries.map(item=>item.name),axisLabel:{rotate:36,interval:0,hideOverlap:true,width:110,overflow:'truncate'}},
     yAxis:{...chart.yAxis as object,name:unit,scale:true},
     series:[
       {type:'bar',stack:'changes',silent:true,tooltip:{show:false},itemStyle:{opacity:0},data:entries.map(item=>item.base)},
-      {type:'bar',stack:'changes',barMaxWidth:24,barMinHeight:1,
+      {type:'bar',stack:'changes',barMaxWidth:24,barMinHeight:1,labelLayout:{hideOverlap:true},
         data:entries.map((item,i)=>({value:item.value,
           itemStyle:{color:token(item.delta===null?'color-primary':item.delta>=0?'color-red':'color-green')},
           label:{show:true,position:'top',formatter:labels[i]}}))},
     ]};
 }
 
-interface ResultProps {analysis:Analysis;mode:'yoy'|'mom';unit?:string;metric?:string}
-export function AttributionResult({analysis,mode,unit='万元',metric='费用'}:ResultProps) {
+interface ResultProps {selector?:React.ReactNode;analysis:Analysis;mode:'yoy'|'mom';unit?:string;metric?:string}
+export function AttributionResult({selector,analysis,mode,unit='万元',metric='费用'}:ResultProps) {
   const prefix=mode==='yoy'?'同比':'环比';
   const digits=unit==='万元'?2:0;
   const option=useMemo(()=>waterfallOption(analysis,unit,digits),[analysis,unit,digits]);
@@ -49,6 +54,7 @@ export function AttributionResult({analysis,mode,unit='万元',metric='费用'}:
     <div className="attribution-cards">{cards.map(card=><div className="attribution-card" key={card.label}>
       <span className="caption">{card.label}</span><strong className="numeric">{card.value}</strong>
     </div>)}</div>
+    {selector}
     <BaseChart option={option} className="expense-waterfall"/>
   </>;
 }

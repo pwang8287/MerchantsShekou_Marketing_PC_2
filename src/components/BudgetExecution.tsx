@@ -2,7 +2,6 @@ import { Progress } from 'antd';
 import type { periodBudget } from '../mocks/expenseOverview';
 import { fmt } from '../utils/metrics';
 import { token } from '../utils/theme';
-import { EfficiencyMetric } from './EfficiencyMetric';
 
 type Budget = NonNullable<ReturnType<typeof periodBudget>>;
 function BudgetLine({item}:{item:Budget['items'][number]}) {
@@ -19,12 +18,11 @@ function BudgetLine({item}:{item:Budget['items'][number]}) {
   </div>;
 }
 
-export function BudgetExecution({budget}:{budget:Budget}) {
+interface BudgetExecutionProps { budget: Budget; showSalesFee: boolean }
+
+export function BudgetExecution({budget,showSalesFee}:BudgetExecutionProps) {
+  const visibleItems = showSalesFee ? budget.items : budget.items.slice(1);
   return <div className="budget-body flex flex-col gap-3">
-    {budget.items.map(item=><BudgetLine key={item.name} item={item}/>)}
-    <div className="budget-summary grid grid-cols-2">
-      <EfficiencyMetric name="本期进度差额（销售 − 费用）" value={budget.gap} unit="个百分点"/>
-      <EfficiencyMetric name="预计全年营销费率" value={budget.forecast} unit="%"/>
-    </div>
+    {visibleItems.map(item=><BudgetLine key={item.name} item={item}/>)}
   </div>;
 }

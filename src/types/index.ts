@@ -52,7 +52,8 @@ export type KpiKey =
   | 'collection'
   | 'completion'
   | 'visitPeople'
-  | 'subscriptionUnits';
+  | 'subscriptionUnits'
+  | 'fee';
 export interface KpiMetric {
   key: KpiKey;
   label: string;

@@ -1,16 +1,21 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
+import type { StatisticsPeriodType } from '../types';
 import { splitExpenses } from '../mocks/expenseOverview';
 import { fmt } from '../utils/metrics';
 import { palette } from '../utils/theme';
 import { ChannelDonut } from './ChannelDonut';
 import { ContainedTable } from './ContainedTable';
 
-interface ExpenseProps { fee:number; amount:number; selected:string; onSelect:(name:string)=>void }
+const amountTitles: Record<StatisticsPeriodType,string> = {
+  month:'本月金额（万元）', quarter:'本季度金额（万元）',
+  year:'本年金额（万元）', custom:'本期金额（万元）',
+};
+interface ExpenseProps { periodType?:StatisticsPeriodType; fee:number; amount:number; selected:string; onSelect:(name:string)=>void }
 type Item = ReturnType<typeof splitExpenses>['groups'][number]['items'][number];
 
-export function ExpenseStructure({fee,amount,selected,onSelect}:ExpenseProps) {
+export function ExpenseStructure({periodType='custom',fee,amount,selected,onSelect}:ExpenseProps) {
   const groups = useMemo(()=>splitExpenses(fee,amount).groups,[fee,amount]);
   const [active,hover] = useState('');
   const open = useCallback((name:string)=>{
@@ -29,10 +34,10 @@ export function ExpenseStructure({fee,amount,selected,onSelect}:ExpenseProps) {
               aria-pressed={selected===row.name}
               onClick={event=>{event.stopPropagation();open(row.name);}}>{row.name}</button></Tooltip>
         </span>},
-      {...cell,title:'金额（万元）',key:'value',align:'right',render:(_,row)=>fmt(row.value,2)},
-      {...cell,width:'28%',title:'费用占比',key:'percent',align:'right',render:(_,row)=>row.percent===null?'—':fmt(row.percent,2)+'%'},
+      {...cell,title:amountTitles[periodType],key:'value',align:'right',render:(_,row)=>fmt(row.value,2)},
+      {...cell,width:'23%',title:'费用占比',key:'percent',align:'right',render:(_,row)=>row.percent===null?'—':fmt(row.percent,2)+'%'},
     ];
-  },[selected,open]);
+  },[selected,open,periodType]);
   return <div className="structure-layout expense-mix">
     <ChannelDonut items={groups} active={active} selected={selected} onHover={hover} onLeave={()=>hover('')}
       onSelect={open} label="营销费用" digits={2} unit="万元" shareLabel="费用占比"/>

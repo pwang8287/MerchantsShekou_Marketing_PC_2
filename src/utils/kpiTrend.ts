@@ -51,5 +51,5 @@ function trendValue(context:KpiTrendContext,start:string,end:string) {
         facts.some((r) => r[key] === undefined))
     )
       return null;
-    return kpiValue(summarize(facts), key);
+    return key === 'fee' ? summarize(facts).fee : kpiValue(summarize(facts), key);
   }

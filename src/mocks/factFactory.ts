@@ -7,13 +7,13 @@ export function baseFact(year:number,month:number,p:Project,pi:number,ci:number,
           const growth =
             year === 2026
               ? 1 +
-                [-0.23, -0.1, 0.02, 0.17, 0.28, -0.05, 0.09, 0.21][pi] +
+                [-0.23, -0.1, 0.02, 0.17, 0.28, -0.05, 0.09, 0.21][pi % 8] +
                 [-0.12, 0.07, 0.2, -0.02, 0.04, 0.13, -0.08][ci]
               : 1;
           const costFactor =
             year === 2026
               ? 1 +
-                [-0.1, 0.14, -0.02, -0.16, 0.12, 0.04, 0.18, -0.07][pi] +
+                [-0.1, 0.14, -0.02, -0.16, 0.12, 0.04, 0.18, -0.07][pi % 8] +
                 [-0.13, 0, 0.12, 0.05, -0.08, 0.08, -0.02][ci]
               : 1;
           const visits = Math.round(Math.round((84 + pi * 7 + ci * 19 + ti * 11) * season * growth) * (0.31 + ci * 0.025)),

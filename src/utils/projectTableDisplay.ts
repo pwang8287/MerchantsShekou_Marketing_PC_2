@@ -5,7 +5,7 @@ export function formatProjectMetric(value:number|null|undefined,unit:string,digi
  return `${fmt(value,digits)}${unit==='%'?'':' '}${unit}`;
 }
 export function projectExportHeader(title:string,key:string):string{
- const unit=key==='monthlyCompletion'?'%':projectDataColumns.find(column=>column.key===key)?.unit;
+ const unit=['monthlyCompletion','feeUsage','nonTransactionUsage'].includes(key)?'%':projectDataColumns.find(column=>column.key===key)?.unit;
  return unit?`${title}（${unit}）`:title;
 }
 

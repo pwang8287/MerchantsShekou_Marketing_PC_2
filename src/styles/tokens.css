@@ -77,3 +77,11 @@
 [data-theme="dark"] { --color-channel-tooltip-text:var(--color-text); --color-channel-tooltip-border:var(--color-border); --color-sort-inactive:var(--color-secondary); --color-analysis-switch-bg:var(--color-canvas); --color-analysis-switch-selected:var(--color-text); --color-playback-border:var(--color-border); --color-project-label:var(--color-text); --color-matrix-axis:var(--color-muted); --color-matrix-grid:var(--color-border); --color-matrix-label:var(--color-secondary); --color-matrix-risk-bg:var(--color-soft); --color-matrix-neutral-bg:var(--color-soft); --color-matrix-good-bg:var(--color-soft); --color-kpi-end:var(--color-soft); --color-kpi-visits-tint:var(--color-soft); --color-kpi-subscriptions-tint:var(--color-soft); --color-kpi-contracts-tint:var(--color-soft); --color-org-text:var(--color-text); --color-org-selected:var(--color-primary); --color-org-icon:var(--color-secondary); --color-org-root:var(--color-primary); --color-org-hover:var(--color-soft); --color-org-selected-bg:var(--color-soft); --color-filter-border:var(--color-border); --color-filter-text:var(--color-text); --color-filter-search:var(--color-canvas); --color-surface:#182430; --color-canvas:#101922; --color-text:#e4edf5; --color-muted:#a3b3c2; --color-secondary:#95a6b9; --color-border:#314256; --color-soft:#23354c; --color-grid:#34455a; }
 
 :root { --font-size-title:var(--font-size-xl); }
+/* 原型已有：趋势标题渐变。派生：随指标色及深色主题变化。 */
+:root {
+ --trend-width: 40rem;
+ --trend-height: 15rem;
+ --trend-stroke: 2px;
+}
+/* 派生：费用归因图与预算进度区域等高。 */
+:root { --expense-waterfall-height: 15rem; }

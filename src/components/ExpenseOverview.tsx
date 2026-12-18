@@ -14,10 +14,10 @@ export function ExpenseOverview({rows,filter,filtered,summary}:ReturnType<typeof
   return <div className="expense-overview numeric grid grid-cols-2 gap-4">
     <Panel title="营销费用结构">
       <DataState empty={!filtered.length}>
-        <ExpenseStructure fee={summary.fee} amount={summary.amount} selected={selected} onSelect={select}/>
+        <ExpenseStructure periodType={filter.periodType} fee={summary.fee} amount={summary.amount} selected={selected} onSelect={select}/>
       </DataState>
-      <div className="budget-heading"><h3>销售与费用预算执行</h3></div>
-      <DataState empty={!budget}>{budget && <BudgetExecution budget={budget}/>}</DataState>
+      <div className="budget-heading"><h3>费用预算执行进度</h3></div>
+      <DataState empty={!budget}>{budget && <BudgetExecution budget={budget} showSalesFee={filter.periodType !== 'month'}/>}</DataState>
     </Panel>
     <ExpenseAttribution rows={rows} filter={filter} selected={selected}/>
   </div>;

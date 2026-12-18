@@ -17,10 +17,12 @@ test('费用按分配精度对账，非成交剔除促销，零费用无占比',
 
 const filter:DashboardFilter={organization:'',region:'',city:'',project:records[0].project,channel:'',customer:'',
   basis:'签约口径',period:['2026-12','2026-12']};
-test('销售费用和非成交费用的进度名称跟随统计周期',()=>{
+test('月度和年度新增成交费用进度，季度和自定义保持原有项目',()=>{
   for (const [periodType,prefix] of [['month','月度'],['year','年度'],['quarter','季度'],['custom','累计']] as const) {
     const budget=periodBudget(records,{...filter,periodType});
-    assert.deepEqual(budget?.items.map(item=>item.name),[prefix+'销售费用使用进度',prefix+'非成交费用使用进度']);
+    const names = periodType==='month'||periodType==='year'
+      ? ['销售费用','成交费用','非成交费用'] : ['销售费用','非成交费用'];
+    assert.deepEqual(budget?.items.map(item=>item.name),names.map(name=>prefix+name+'使用进度'));
   }
 });
 test('按选定日期统计两项费用及预算，全年预测单独计算',()=>{
@@ -75,4 +77,16 @@ test('费用归因首尾标签随同比和跨年环比切换，月份补零',()=
   const yoy=expenseAttribution(records,january,'yoy');
   assert.equal(yoy?.previousLabel,'2025年01月');
   assert.equal(yoy?.currentLabel,'2026年01月');
+});
+
+test('月度、年度成交费用与非成交费用可对账，零预算不显示百分比',()=>{
+  for(const periodType of ['month','year'] as const){
+    const scope={...filter,periodType};
+    const [sales,deal,non]=periodBudget(records,scope)!.items;
+    assert.equal(Math.round((deal.actual+non.actual)*100),Math.round(sales.actual*100));
+    assert.equal(deal.plan,sales.plan-non.plan);
+    assert.equal(deal.percent,deal.actual/deal.plan*100);
+    const zero=filterRows(records,scope).map(row=>({...row,target:0}));
+    assert.equal(periodBudget(zero,scope)?.items[1].percent,null);
+  }
 });

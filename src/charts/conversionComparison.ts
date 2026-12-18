@@ -1,3 +1,4 @@
+import { expenseAverage, expenseFields, expenseValues, type ExpenseValues } from './expenseComparison';
 import type { EChartsOption, SeriesOption } from 'echarts';
 import type { MarketingPerformanceMetric, Summary } from '../types';
 import type { ChannelRankingDimension } from '../utils/channelRanking';
@@ -19,7 +20,6 @@ export const conversionFields=[
   {value:'contracts',label:'签约套数'},
   {value:'visitSub',label:'到访至认购转化率'},
   {value:'subContract',label:'认购至签约转化率'},
-  {value:'feeRate',label:'营销费率'},
 ];
 
 export function conversionValue(row:Summary,key:string){
@@ -44,17 +44,36 @@ export function comparisonCategories(rows:MarketingPerformanceMetric[],dimension
   return categories;
 }
 
-function comparisonSeries(categories:ReturnType<typeof comparisonCategories>):SeriesOption[]{
-  const colors=['color-visits','color-amber','color-contracts','color-channel-6','color-channel-7','color-primary'];
-  return conversionFields.map(({label,value:key},index):SeriesOption=>{
+export function expenseCategories(rows:MarketingPerformanceMetric[],dimension:ChannelRankingDimension,sort:string,mock:boolean){
+  const key = expenseFields.find(field=>field.value===sort)?.value ?? 'fee';
+  const groups = comparisonGroups(rows,dimension).map(row=>({
+    name:row.name, summary:expenseValues(row,mock), average:false,
+  }));
+  const rank = (row:ExpenseValues)=>row[key] ?? -Infinity;
+  groups.sort((a,b)=>rank(b.summary)-rank(a.summary));
+  if(groups.length){
+    const summary=expenseAverage(groups.map(group=>group.summary),summarize(rows));
+    groups.splice(Math.floor(groups.length/2),0,{name:'均值',summary,average:true});
+  }
+  return groups;
+}
+
+type Category = ReturnType<typeof comparisonCategories>[number] | ReturnType<typeof expenseCategories>[number];
+
+function comparisonSeries(categories:Category[],expense:boolean):SeriesOption[]{
+  const colors=expense ? ['color-accent','color-visits','color-contracts','color-amber']
+    : ['color-visits','color-amber','color-contracts','color-channel-6','color-channel-7'];
+  const fields=expense ? expenseFields : conversionFields;
+  return fields.map(({label,value:key},index):SeriesOption=>{
     const color=token(colors[index]), fee=key==='feeRate';
-    const bar=key==='visitPeople'||key==='subscriptionUnits'||key==='contracts';
+    const bar=expense ? !fee : key==='visitPeople'||key==='subscriptionUnits'||key==='contracts';
     const tooltip={valueFormatter:(value:unknown,dataIndex:number)=>{
-      const formatted=formatChartValue(value,categories[dataIndex]?.average,bar?0:2);
-      return bar||formatted==='-' ? formatted : formatted+'%';
+      const formatted=formatChartValue(value,categories[dataIndex]?.average,bar&&!expense?0:2);
+      if(formatted==='-') return formatted;
+      return formatted + (bar ? (expense?' 万元':'') : '%');
     }};
     const data=categories.map(({summary,average})=>({
-      value:conversionValue(summary,key),
+      value:'transaction' in summary ? summary[key as keyof ExpenseValues] : conversionValue(summary,key),
       itemStyle:{color:token(average?'color-average':colors[index]),borderWidth:average&&bar?1:0,
         borderType:'dashed' as const,borderColor:token('color-history'),borderRadius:[4,4,0,0]},
     }));
@@ -65,8 +84,9 @@ function comparisonSeries(categories:ReturnType<typeof comparisonCategories>):Se
   });
 }
 
-export function conversionComparisonOption(rows:MarketingPerformanceMetric[],dimension:ChannelRankingDimension,sort:string):EChartsOption{
-  const categories=comparisonCategories(rows,dimension,sort);
+export function conversionComparisonOption(rows:MarketingPerformanceMetric[],dimension:ChannelRankingDimension,
+  sort:string,expense=false,mock=false):EChartsOption{
+  const categories=expense ? expenseCategories(rows,dimension,sort,mock) : comparisonCategories(rows,dimension,sort);
   const axisNameStyle={color:token('color-muted'),fontSize:fontSize('xs'),lineHeight:fontSize('xs')*1.5};
   const base=chartBase();
   return {...base,
@@ -74,10 +94,10 @@ export function conversionComparisonOption(rows:MarketingPerformanceMetric[],dim
     grid:{left:48,right:48,top:36,bottom:32,containLabel:true},
     xAxis:{...base.xAxis as object,data:categories.map(item=>item.name),axisLabel:{rotate:15,hideOverlap:true}},
     yAxis:[
-      {...base.yAxis as object,name:'数量',nameGap:12,nameTextStyle:{...axisNameStyle,align:'left'}},
-      {type:'value',name:'转化率 / 营销费率（%）',nameGap:12,nameTextStyle:{...axisNameStyle,align:'right'},
-        min:0,max:range=>Math.max(100,Math.ceil(range.max)),splitLine:{show:false}},
+      {...base.yAxis as object,name:expense?'费用（万元）':'数量',nameGap:12,nameTextStyle:{...axisNameStyle,align:'left'}},
+      {type:'value',name:expense?'营销费率（%）':'转化率（%）',nameGap:12,nameTextStyle:{...axisNameStyle,align:'right'},
+        min:0,max:expense?undefined:range=>Math.max(100,Math.ceil(range.max)),splitLine:{show:false}},
     ],
-    series:comparisonSeries(categories),
+    series:comparisonSeries(categories,expense),
   };
 }

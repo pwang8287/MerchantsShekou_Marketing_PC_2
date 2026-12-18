@@ -26,8 +26,14 @@ export function channelRankingRows(
   dimension: ChannelRankingDimension,
   metric: ChannelRankingMetric,
 ) {
-  const groups =
-    dimension === 'group'
+  const groups = organizationGroups(rows,dimension);
+  return groups
+    .map((row) => ({ name: row.name, value: row[metric] }))
+    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'zh-CN'));
+}
+
+export function organizationGroups(rows:MarketingPerformanceMetric[],dimension:ChannelRankingDimension) {
+  return dimension === 'group'
       ? groupRows(
           rows.map((row) => ({
             ...row,
@@ -38,7 +44,4 @@ export function channelRankingRows(
           'region',
         )
       : groupRows(rows, dimension);
-  return groups
-    .map((row) => ({ name: row.name, value: row[metric] }))
-    .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, 'zh-CN'));
 }

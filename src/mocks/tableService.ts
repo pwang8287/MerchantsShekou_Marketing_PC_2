@@ -1,3 +1,4 @@
+import { marketingTree, tableOrder } from './marketingTree';
 import { records } from './data';
 import { buildProjectDataRows } from '../utils/projectDataTable';
 import { buildAdvisorProjectRows } from '../utils/advisorData';
@@ -9,8 +10,8 @@ function decorate(row:ReturnType<typeof buildProjectDataRows>[number],kind:Table
 }
 export function queryMockTable(query:TableQuery):TableResult {
  const source=query.kind==='project'?buildProjectDataRows(records,query.filter):buildAdvisorProjectRows(records,query.filter);
- const items=source.map(row=>decorate(row,query.kind)).filter(row=>row.name.includes(query.search)||row.project.includes(query.search)).filter(row=>query.stage==='全部'||!query.stage||row.salesStatus===query.stage).filter(row=>!query.projects||query.projects.includes(row.project));
- const direction=query.sortOrder==='ascend'?1:-1,field=query.sortField as keyof BusinessRow;
- items.sort((a,b)=>{const left=a[field],right=b[field];return typeof left==='number'&&typeof right==='number'?(left-right)*direction:String(left??'').localeCompare(String(right??''),'zh-CN')*direction;});
+ const filtered=source.map(row=>decorate(row,query.kind)).filter(row=>row.name.includes(query.search)||row.project.includes(query.search)).filter(row=>query.stage==='全部'||!query.stage||row.salesStatus===query.stage).filter(row=>!query.projects||query.projects.includes(row.project));
+ const items=query.kind==='project' && query.hierarchy
+   ? marketingTree(filtered,query) : filtered.sort(tableOrder(query));
  return {items:items.slice((query.page-1)*query.pageSize,query.page*query.pageSize),total:items.length};
 }

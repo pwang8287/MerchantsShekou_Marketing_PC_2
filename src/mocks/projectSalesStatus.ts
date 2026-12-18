@@ -1,8 +1,10 @@
+import { projects } from './projectCatalog';
 export const projectSalesStatuses = ['未开盘', '新开盘', '持续销售', '尾盘'] as const;
 export type ProjectSalesStatus = (typeof projectSalesStatuses)[number];
 
 // 项目销售状态为固定演示档案，切换统计周期时保持一致。
 export const projectSalesStatus: Record<string, ProjectSalesStatus> = {
+  ...Object.fromEntries(projects.map(({name},i)=>[name,projectSalesStatuses[i%projectSalesStatuses.length]])),
   '上海·招商时代乐章': '未开盘',
   '上海·招商苏河玺': '新开盘',
   '杭州·招商闻博花城': '持续销售',

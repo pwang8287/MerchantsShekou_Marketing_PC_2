@@ -1,5 +1,6 @@
 import type { KpiKey, Summary } from '../types';
 export const kpiDefinitions: Record<KpiKey, { label: string; unit: string; formula: string }> = {
+  fee: { label: '销售费用', unit: '万元', formula: '所选期间销售费用合计，不含空置房管理费。' },
   visitPeople: {
     label: '到访人数',
     unit: '人',

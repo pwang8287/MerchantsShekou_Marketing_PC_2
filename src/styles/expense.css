@@ -6,10 +6,11 @@
 .expense-mix .color-dot {flex-shrink:0;}
 .expense-mix .table-viewport {max-height:var(--property-donut-height);overflow:auto;}
 .budget-body strong {min-width:5em;text-align:right;font-weight:600;}
-.budget-summary {background:var(--color-soft);padding:var(--space-3) var(--space-4);border-radius:var(--radius-card);}
 @media(max-width:1450px) {
   .budget-body {font-size:var(--font-size-xs);}
 }
 .expense-overview .budget-heading {border-top:1px solid var(--color-border);padding-block:var(--space-3);}
 .expense-mix button[aria-pressed="true"] {font-weight:600;}
-.expense-overview .expense-waterfall {height:20rem;}
+.expense-overview > .panel {display:flex;flex-direction:column;}
+.expense-overview .expense-mix {flex:1 0 auto;}
+.expense-overview .expense-waterfall {height:var(--expense-waterfall-height);flex:1 0 auto;}

@@ -36,6 +36,12 @@ export function splitExpenses(fee:number, amount:number) {
   return { groups, nonTransaction:sum(rule.categoryIds,rule.excludeSubjectIds) };
 }
 
+export function expenseBudget(target:number,fee:number,nonTransaction:number) {
+  const budget = target * budgetRate / 100;
+  const nonBudget = budget * nonTransactionShare / 100;
+  return { budget, nonBudget, feeUsage:rate(fee,budget), nonTransactionUsage:rate(nonTransaction,nonBudget) };
+}
+
 export function periodBudget(rows:MarketingPerformanceMetric[], filter:DashboardFilter) {
   const month = filter.period[1];
   const [year,m] = month.split('-').map(Number);
@@ -47,16 +53,22 @@ export function periodBudget(rows:MarketingPerformanceMetric[], filter:Dashboard
   const current = filterRows(rows,filter); if (!current.length) return null;
   const { amount, fee, target } = summarize(current);
   const annual = summarize(full), ytd = summarize(yearRows);
-  const budget = target * budgetRate / 100;
-  const nonBudget = budget * nonTransactionShare / 100;
   const { nonTransaction } = splitExpenses(fee,amount);
-  const sales = rate(amount,target), usage = rate(fee,budget);
+  const {budget,nonBudget,feeUsage:usage,nonTransactionUsage} = expenseBudget(target,fee,nonTransaction);
+  const sales = rate(amount,target);
   const remaining = Math.max(0,annual.target-ytd.target);
   const prefix = statisticsPeriodPrefix(filter.periodType);
+  const transaction = Math.round((fee - nonTransaction) * 100) / 100;
+  const transactionBudget = budget - nonBudget;
+  const showTransaction = filter.periodType === 'month' || filter.periodType === 'year';
   const items = [
     { name:prefix+'销售费用使用进度', actual:fee, plan:budget, percent:usage, color:'color-visits' },
+    ...(showTransaction ? [{
+      name:prefix+'成交费用使用进度', actual:transaction, plan:transactionBudget,
+      percent:rate(transaction,transactionBudget), color:'color-accent',
+    }] : []),
     { name:prefix+'非成交费用使用进度', actual:nonTransaction, plan:nonBudget,
-      percent:rate(nonTransaction,nonBudget), color:'color-subscriptions' },
+      percent:nonTransactionUsage, color:'color-subscriptions' },
   ];
   return { end, items, gap:sales===null || usage===null ? null : sales-usage,
     forecast:annual.target && yearRows.length ? rate(ytd.fee+remaining*budgetRate/100,ytd.amount+remaining) : null };
