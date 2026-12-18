@@ -1,3 +1,4 @@
+import { useExpenseDimension } from '../hooks/useExpenseDimension';
 import type { BusinessRow } from '../api/table';
 import { attributionDimensions, marketingScope, scopeName } from '../utils/marketingAttribution';
 import { useMemo, useState } from 'react';
@@ -25,6 +26,7 @@ export function ProjectAttribution({rows,filter,selection,loading,error,retry}:P
   const [mode,setMode]=useState<AttributionComparison>('mom');
   const [choice,setChoice]=useState<AttributionDimension>('channel');
   const scope=useMemo(()=>marketingScope(filter,selection),[filter,selection]);
+  const {dimension:expenseDimension,selectorProps,caption}=useExpenseDimension(scope);
   const dimensions=attributionDimensions(scope);
   const active=dimensions.find(item=>item.value===choice) ?? dimensions[0];
   const dimension=active.value;
@@ -34,22 +36,22 @@ export function ProjectAttribution({rows,filter,selection,loading,error,retry}:P
   const stage=stages.find(item=>item.key===metric);
   const analysis=useMemo(()=>{
     if(loading||error)return null;
-    if(!conversion)return import.meta.env.VITE_USE_MOCK==='false'?null:expenseAttribution(rows,scope,effective);
+    if(!conversion)return import.meta.env.VITE_USE_MOCK==='false'?null:expenseAttribution(rows,scope,effective,'',expenseDimension);
     const result=conversionAttribution(rows,scope,metric,dimension,effective);
     return result.comparable?result:null;
-  },[rows,scope,loading,error,conversion,metric,dimension,effective]);
+  },[rows,scope,loading,error,conversion,metric,dimension,expenseDimension,effective]);
   const compare=yearly?<span className="caption">同比</span>:
     <InsetSelector<AttributionComparison> value={mode} onChange={setMode} ariaLabel="营销归因对比" selectedTone="primary"
       options={[{value:'yoy',label:'同比'},{value:'mom',label:'环比'}]}/>;
-  const selector=conversion && <InsetSelector<AttributionDimension> ariaLabel="营销转化归因维度"
-    value={dimension} options={dimensions} onChange={setChoice} fullWidthTrack/>;
+  const selector=conversion ? <InsetSelector<AttributionDimension> ariaLabel="营销转化归因维度"
+    value={dimension} options={dimensions} onChange={setChoice} fullWidthTrack/> : <InsetSelector {...selectorProps}/>;
   return <Panel title="营销归因分析" subtitle={scopeName(scope)} className="project-attribution numeric">
     <div className="flex items-center justify-between gap-2">
       <InsetSelector<Tab> options={tabs} value={tab} onChange={setTab} ariaLabel="营销归因类型"/>
       {compare}
     </div>
     <div className="flex items-center justify-between mt-3 gap-2">
-      <span className="caption">{conversion?'各'+active.label+'变化贡献':'一级费用科目变化贡献'}</span>
+      <span className="caption">{conversion?'各'+active.label+'变化贡献':caption}</span>
       {conversion&&<InsetSelector<ConversionStageKey> ariaLabel="转化指标" value={metric} onChange={setMetric} options={options}/>}
     </div>
     {!analysis && selector}

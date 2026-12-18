@@ -1,20 +1,17 @@
+import { useExpenseDimension } from '../hooks/useExpenseDimension';
 import { AttributionResult } from './AttributionResult';
 import { useMemo, useState } from 'react';
 import { InsetSelector } from './InsetSelector';
 import { Panel } from './Panel';
 import { DataState } from './DataState';
-import { expenseAttribution, expenseDimensions, type ExpenseDimension } from '../utils/expenseAttribution';
+import { expenseAttribution } from '../utils/expenseAttribution';
 import type { DashboardFilter, MarketingPerformanceMetric } from '../types';
 
 interface Props { rows: MarketingPerformanceMetric[]; filter: DashboardFilter; selected:string }
 export function ExpenseAttribution({rows,filter,selected}:Props) {
   const [mode,setMode]=useState<'yoy'|'mom'>('mom');
-  const [choice,setChoice]=useState<ExpenseDimension>('subject');
-  const options=expenseDimensions(filter);
-  const dimension=options.some(item=>item.value===choice)?choice:'subject';
-  if(dimension!==choice)setChoice(dimension);
-  const selector=<InsetSelector<ExpenseDimension> ariaLabel="营销费用归因维度" fullWidthTrack
-    value={dimension} options={options} onChange={setChoice}/>;
+  const {dimension,selectorProps}=useExpenseDimension(filter);
+  const selector=<InsetSelector {...selectorProps}/>;
   const yearly=filter.periodType==='year';
   const effective=yearly?'yoy':mode;
   const analysis=useMemo(()=>expenseAttribution(rows,filter,effective,selected,dimension),[rows,filter,effective,selected,dimension]);

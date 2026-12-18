@@ -33,3 +33,20 @@ test('两期项目不重合时保留新增和退出贡献',()=>{
   const result=expenseAttribution(sample,filter,'mom','','project')!;
   assert.deepEqual(result.items.map(i=>[i.name,i.delta]),[['新增',50],['退出',-20]]);
 });
+
+test('明细选择逐级缩小费用归因范围，项目仅保留科目',()=>{
+  const city=selectOrganization(filter,'上海公司');
+  const project={...city,project:'上海·招商苏河玺'};
+  assert.deepEqual(expenseDimensions(project),[{value:'subject',label:'科目'}]);
+  for(const scope of [filter,selectOrganization(filter,'东部城市群'),city,project]){
+    for(const mode of ['yoy','mom'] as const){
+      const base=expenseAttribution(records,scope,mode)!;
+      for(const {value} of expenseDimensions(scope)){
+        const result=expenseAttribution(records,scope,mode,'',value)!;
+        assert.equal(result.current,base.current);
+        assert.equal(result.previous,base.previous);
+        assert.equal(result.items.reduce((sum,item)=>sum+Math.round(item.delta*100),0),Math.round(base.delta*100));
+      }
+    }
+  }
+});
