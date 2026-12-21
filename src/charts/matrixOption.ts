@@ -21,6 +21,6 @@ export function matrixOption(state:MatrixPlaybackState,size:BubbleSize,cities:st
  return {animationDurationUpdate:400,tooltip:{...base.tooltip as object,trigger:'item',show:!state.playing,padding:12,formatter:(raw:unknown)=>{
   const point=(raw as {data?:{point?:GridPoint}}).data?.point;if(!point)return '';
   const frame=point.name===state.selected?state.frame:state.history.length-1;
-  return matrixTooltip(point,state.history[frame]?.month||'',size,dimension);
+  return matrixTooltip(point,state.history[frame]?.month||'',size,dimension,state.snapshot?.yMetric);
  }},series:[{id:'matrix-trajectory',type:'line',symbol:'circle',z:2,silent:true,connectNulls:false,symbolSize:(_value:unknown,params:{dataIndex:number})=>params.dataIndex===trajectory.length-1?0:historyPointSize,lineStyle:{type:'dashed',width:2,color:trajectoryColor},itemStyle:{color:trajectoryColor,borderColor:token('color-surface'),borderWidth:1.5},data:state.playbackEnabled&&state.selected?trajectory:[]},scatter]};
 }

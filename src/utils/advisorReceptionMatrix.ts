@@ -1,4 +1,5 @@
-import type { DashboardFilter, MarketingPerformanceMetric } from '../types';
+import { matrixRegionName, type MatrixYMetric } from './matrixYAxis';
+import type { AggregateRow, DashboardFilter, MarketingPerformanceMetric } from '../types';
 import type { GridCell, GridResult } from '../types/nineGrid';
 import { filterRows, groupRows, summarize } from './metrics';
 import { simulatedDealCycle } from './dealCycle';
@@ -9,18 +10,21 @@ export function buildAdvisorReceptionMatrix(
   rows: MarketingPerformanceMetric[],
   filter: DashboardFilter,
   dimension: 'advisor' | 'project' = 'advisor',
+  yMetric: MatrixYMetric = 'dailyPeople',
 ) {
   const days=statisticsDays(filter);
+  const yValue=(row:AggregateRow)=>yMetric==='feeRate'?row.fee/row.amount*100:row.visitPeople/days;
   const groups = groupRows(filterRows(rows, filter), dimension);
-  const valid = groups.filter((row) => row.visitPeople > 0);
+  const eligible=(row:AggregateRow)=>row.visitPeople>0 && Number.isFinite(yValue(row));
+  const valid = groups.filter(eligible);
   const xScale=buildMatrixAxis(valid.map(row=>row.contracts/row.visitPeople*100),matrixAxisInset.x);
-  const yScale=buildMatrixAxis(valid.map(row=>row.visitPeople/days));
+  const yScale=buildMatrixAxis(valid.map(yValue));
   const xEdges=xScale.edges,yEdges=yScale.edges;
-  const cells=matrixCells();
+  const cells=matrixCells(yMetric);
   const result: GridResult = {
     points: valid.map((row) => {
       const x = (row.contracts / row.visitPeople) * 100,
-        y = row.visitPeople / days;
+        y = yValue(row);
       const projectedX=projectMatrixValue(x,xScale),projectedY=projectMatrixValue(y,yScale);
       const col=projectedX.band,band=projectedY.band;
       return {
@@ -38,17 +42,17 @@ export function buildAdvisorReceptionMatrix(
       };
     }),
     excluded: groups
-      .filter((row) => !row.visitPeople)
+      .filter((row) => !eligible(row))
       .map((row) => ({
         name: row.name,
         group: row.records[0].project,
-        reason: '接待人数为零，无法计算转化率',
+        reason: row.visitPeople ? '缺少有效的签约金额或费用，无法计算营销费率' : '接待人数为零，无法计算转化率',
       })),
     cells,
     previousPeriod: filter.period,
     total: groups.length,
   };
-  return { ...result, xEdges, yEdges, days };
+  return { ...result, xEdges, yEdges, days, yMetric };
 }
 
 // 月度回放以筛选截止月为 T，历史月取完整自然月，末月截至筛选截止日。
@@ -57,6 +61,7 @@ export function buildReceptionHistory(
   filter: DashboardFilter,
   dimension: 'advisor' | 'project',
   count: number,
+  yMetric: MatrixYMetric = 'dailyPeople',
 ):{month:string;start:string;end:string;result:ReturnType<typeof buildAdvisorReceptionMatrix>}[] {
   const cutoff =
     filter.metricDateRange?.[1] ||
@@ -87,14 +92,14 @@ export function buildReceptionHistory(
           metricDateRange: [start, end],
           metricDate: end,
         },
-        dimension,
+        dimension, yMetric,
       ),
     };
   });
   return frames;
 }
 
-function matrixCells(){
+function matrixCells(yMetric:MatrixYMetric){
   const cells: GridCell[] = [];
   for (let row = 0; row < 3; row++)
     for (let col = 0; col < 3; col++)
@@ -102,7 +107,7 @@ function matrixCells(){
         id: `${row}-${col}`,
         row,
         col,
-        name: `${['高', '中', '低'][row]}量${['低', '中', '高'][col]}转化`,
+        name: matrixRegionName(yMetric,2-row,col),
         tone: col === 2 ? 'good' : col === 0 ? 'risk' : 'neutral',
         advice: '',
       });

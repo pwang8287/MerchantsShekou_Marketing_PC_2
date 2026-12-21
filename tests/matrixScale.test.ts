@@ -1,3 +1,6 @@
+import { isProjectOnly } from '../src/utils/matrixYAxis';
+import { buildMatrixFrames } from '../src/utils/matrixFrames';
+import { matrixTooltip } from '../src/charts/matrixTooltip';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildMatrixAxis,projectMatrixValue,matrixAxisInset } from '../src/utils/matrixScale';
@@ -67,4 +70,30 @@ test('最窄支持布局中按气泡半径紧贴外边，水平与竖直分位�
   assert.ok(min/3*span<32);assert.ok((3-max)/3*span<32);
   close(axis.edges[1],plain.edges[1]);close(axis.edges[2],plain.edges[2]);
  }
+});
+
+test('任一项目专属指标选中时隐藏顾问九宫格',()=>{
+ assert.equal(isProjectOnly('amount','dailyPeople'),false);
+ assert.equal(isProjectOnly('fee','dailyPeople'),true);
+ assert.equal(isProjectOnly('amount','feeRate'),true);
+ assert.equal(isProjectOnly('fee','feeRate'),true);
+});
+
+test('营销费率按各期汇总费用与签约金额计算，零金额只在费率模式排除',()=>{
+ const rows=['2026-10','2026-11'].flatMap((period,i)=>
+  facts(period,[30,30,30],[1,1,0]).map((row,j)=>({
+   ...row,project:j===2?'无签约':'项目',amount:[100,300,0][j],fee:[4,4+i*4,1][j],
+  })));
+ const frames=buildMatrixFrames(rows,filter,'project',2,'feeRate');
+ assert.deepEqual(frames.map(frame=>frame.result.points.map(p=>p.y)),[[2],[3]]);
+ const latest=frames[1].result;
+ assert.equal(latest.excluded[0].name,'无签约');
+ assert.equal(latest.points[0].cell.name,'中费率中转化');
+ const tooltip=matrixTooltip(latest.points[0],frames[1].month,'fee','project',latest.yMetric);
+ assert.match(tooltip,/营销费率.*3\.00%/);
+ assert.doesNotMatch(tooltip,/日均接待人数/);
+ assert.equal(buildAdvisorReceptionMatrix(rows,filter,'project').points.length,2);
+ const annual:DashboardFilter={...filter,periodType:'year',period:['2026-10','2026-11'],metricDateRange:['2026-10-01','2026-11-30']};
+ const year=buildMatrixFrames(rows,annual,'project',2,'feeRate');
+ assert.equal(year[0].result.points[0].y,2.5);
 });
