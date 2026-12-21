@@ -10,3 +10,16 @@
 .donut-tooltip-dot-accent { background:var(--color-accent); }
 .donut-tooltip-dot-amber { background:var(--color-amber); }
 .donut-tooltip-dot-red { background:var(--color-red); }
+.expense-change-tip {
+  display:grid;
+  grid-template-columns:auto auto;
+  gap:var(--space-1) var(--space-4);
+  font-family:var(--font-sans);
+  font-size:var(--font-size-xs);
+  font-variant-numeric:tabular-nums;
+  line-height:1.5;
+}
+.expense-change-tip strong {grid-column:span 2;font-weight:600;}
+.expense-change-tip span:nth-of-type(even) {text-align:right;}
+.expense-change-tip .increase {color:var(--color-red);}
+.expense-change-tip .decrease {color:var(--color-green);}

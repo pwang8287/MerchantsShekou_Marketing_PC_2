@@ -85,3 +85,5 @@
 }
 /* 派生：费用归因图与预算进度区域等高。 */
 :root { --expense-waterfall-height: 15rem; }
+/* 派生：明细表滚动区与右侧归因图对齐。 */
+:root { --marketing-table-height: 320px; }

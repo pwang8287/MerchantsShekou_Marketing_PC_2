@@ -7,7 +7,7 @@ import { conversionAttribution, type AttributionDimension, type ConversionStageK
 import { expenseAttribution } from '../utils/expenseAttribution';
 import { stages } from './ConversionFunnel';
 import { AttributionResult } from './AttributionResult';
-import { Panel } from './Panel';
+import { Tooltip } from 'antd';
 import { InsetSelector } from './InsetSelector';
 import { DataState } from './DataState';
 import '../styles/project-analysis.css';
@@ -45,7 +45,9 @@ export function ProjectAttribution({rows,filter,selection,loading,error,retry}:P
       options={[{value:'yoy',label:'同比'},{value:'mom',label:'环比'}]}/>;
   const selector=conversion ? <InsetSelector<AttributionDimension> ariaLabel="营销转化归因维度"
     value={dimension} options={dimensions} onChange={setChoice} fullWidthTrack/> : <InsetSelector {...selectorProps}/>;
-  return <Panel title="营销归因分析" subtitle={scopeName(scope)} className="project-attribution numeric">
+  const name=scopeName(scope);
+  return <section className="project-attribution numeric min-w-0">
+    <Tooltip title={name}><h3 className="truncate mb-3">营销归因分析 · {name}</h3></Tooltip>
     <div className="flex items-center justify-between gap-2">
       <InsetSelector<Tab> options={tabs} value={tab} onChange={setTab} ariaLabel="营销归因类型"/>
       {compare}
@@ -56,8 +58,8 @@ export function ProjectAttribution({rows,filter,selection,loading,error,retry}:P
     </div>
     {!analysis && selector}
     <DataState loading={loading} error={error} retry={retry} empty={!analysis}>
-      {analysis&&<AttributionResult selector={selector} analysis={analysis} mode={effective} metric={conversion?stage?.label:undefined}
+      {analysis&&<AttributionResult selector={selector} analysis={analysis} mode={effective}
         unit={conversion?stage?.unit:undefined}/>}
     </DataState>
-  </Panel>;
+  </section>;
 }

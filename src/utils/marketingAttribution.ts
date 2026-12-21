@@ -8,7 +8,7 @@ const labels: Record<AttributionDimension,string> = {
   channel:'渠道', group:'城市群', organization:'城市', project:'项目',
 };
 
-export function marketingScope(filter:DashboardFilter,row?:BusinessRow):DashboardFilter {
+export function marketingScope(filter:DashboardFilter,row?:Pick<BusinessRow,'name'|'level'>):DashboardFilter {
   if (!row) return filter;
   if (row.level==='group') {
     const members = tree.children.find(group=>group.name===row.name)?.children ?? [];

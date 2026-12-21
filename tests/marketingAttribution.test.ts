@@ -57,27 +57,3 @@ test('逐行核对三级选择范围、维度、签约套数和费用归因',()=
     assert.ok(Math.abs(expenseAttribution(records,scope)!.current-row.fee)<0.005);
   }
 });
-
-test('展开不选中，点击三个层级可切换高亮，重复点击恢复整体范围',async()=>{
-  const {createElement,useRef}=await import('react');
-  const {renderToString}=await import('react-dom/server');
-  const {useMarketingTree}=await import('../src/hooks/useMarketingTree');
-  const group=items[0],city=group.children![0],project=city.children![0];
-  const steps=[group,city,project,project];
-  const seen:string[]=[];
-  function Probe(){
-    const state=useMarketingTree(items,'','root');
-    const step=useRef(0);
-    const phase=step.current++;
-    seen.push(state.current?.name ?? tree.name);
-    if(phase===0)state.toggleAll();
-    else if(phase<=steps.length){
-      assert.ok(state.allOpen);
-      if(state.current)assert.match(state.rowClassName(state.current),/selected/);
-      state.onRow(steps[phase-1]).onClick();
-    }
-    return null;
-  }
-  renderToString(createElement(Probe));
-  assert.deepEqual(seen,[tree.name,tree.name,group.name,city.name,project.name,tree.name]);
-});

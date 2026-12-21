@@ -1,3 +1,6 @@
+import { attributionTooltip, type AttributionUnit, type Contribution } from '../charts/attributionTooltip';
+import { Tooltip } from 'antd';
+import { escapeHtml } from '../utils/escapeHtml';
 import { useMemo } from 'react';
 import type { EChartsOption, TooltipComponentOption } from 'echarts';
 import { BaseChart } from './BaseChart';
@@ -7,9 +10,9 @@ import { chartBase } from '../charts/common';
 import { token } from '../utils/theme';
 interface Analysis {
   previous:number; current:number; delta:number; rate:number|null;
-  previousLabel:string; currentLabel:string; items:{name:string;delta:number}[];
+  previousLabel:string; currentLabel:string; items:Contribution[];
 }
-function waterfallOption(analysis:Analysis,unit:string,digits:number):EChartsOption {
+function waterfallOption(analysis:Analysis,unit:AttributionUnit,digits:number,mode:'yoy'|'mom'):EChartsOption {
   let running = analysis.previous;
   const changes = analysis.items.map(({name,delta})=>{
     const base = Math.min(running,running+delta);
@@ -26,8 +29,14 @@ function waterfallOption(analysis:Analysis,unit:string,digits:number):EChartsOpt
       height:18,showDetail:false,showDataShadow:false,brushSelect:false,
       borderColor:token('color-border'),fillerColor:token('color-soft')}]:[],
 
-    tooltip:{...chart.tooltip as TooltipComponentOption,trigger:'item',renderMode:'richText',
-      formatter:p=>{const i=Array.isArray(p)?p[0].dataIndex:p.dataIndex;return entries[i].name+'  '+labels[i]+' '+unit;}},
+    tooltip:{...chart.tooltip as TooltipComponentOption,trigger:'item',renderMode:'html',
+      formatter:p=>{
+        const i=Array.isArray(p)?p[0].dataIndex:p.dataIndex;
+        const item=analysis.items[i-1];
+        if(item)return attributionTooltip(item,analysis,mode,unit);
+        const text=entries[i].name+'  '+labels[i]+' '+unit;
+        return escapeHtml(text);
+      }},
     xAxis:{...chart.xAxis as object,data:entries.map(item=>item.name),axisLabel:{rotate:36,interval:0,hideOverlap:true,width:110,overflow:'truncate'}},
     yAxis:{...chart.yAxis as object,name:unit,scale:true},
     series:[
@@ -39,20 +48,20 @@ function waterfallOption(analysis:Analysis,unit:string,digits:number):EChartsOpt
     ]};
 }
 
-interface ResultProps {selector?:React.ReactNode;analysis:Analysis;mode:'yoy'|'mom';unit?:string;metric?:string}
-export function AttributionResult({selector,analysis,mode,unit='万元',metric='费用'}:ResultProps) {
+interface ResultProps {selector?:React.ReactNode;analysis:Analysis;mode:'yoy'|'mom';unit?:AttributionUnit}
+export function AttributionResult({selector,analysis,mode,unit='万元'}:ResultProps) {
   const prefix=mode==='yoy'?'同比':'环比';
   const digits=unit==='万元'?2:0;
-  const option=useMemo(()=>waterfallOption(analysis,unit,digits),[analysis,unit,digits]);
+  const option=useMemo(()=>waterfallOption(analysis,unit,digits,mode),[analysis,unit,digits,mode]);
   const cards=[
-    {label:'当前'+metric+'（'+unit+'）',value:fmt(analysis.current,digits)},
-    {label:'对比'+metric+'（'+unit+'）',value:fmt(analysis.previous,digits)},
+    {label:analysis.currentLabel+'（'+unit+'）',value:fmt(analysis.current,digits)},
+    {label:analysis.previousLabel+'（'+unit+'）',value:fmt(analysis.previous,digits)},
     {label:prefix+'变化（'+unit+'）',value:<ComparisonBadge value={analysis.delta} unit=""/>},
     {label:prefix+'增长率',value:<ComparisonBadge value={analysis.rate}/>},
   ];
   return <>
     <div className="attribution-cards">{cards.map(card=><div className="attribution-card" key={card.label}>
-      <span className="caption">{card.label}</span><strong className="numeric">{card.value}</strong>
+      <Tooltip title={card.label}><span className="caption block truncate">{card.label}</span></Tooltip><strong className="numeric">{card.value}</strong>
     </div>)}</div>
     {selector}
     <BaseChart option={option} className="expense-waterfall"/>

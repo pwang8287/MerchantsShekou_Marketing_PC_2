@@ -1,9 +1,10 @@
 import type { DashboardFilter } from '../types';
 import type { ProjectDataRow } from '../utils/projectDataTable';
 export type TableKind='project'|'advisor'|'self';
-export interface TableQuery {hierarchy?: boolean;kind:TableKind;filter:DashboardFilter;search:string;stage:string;page:number;pageSize:number;sortField:string;sortOrder:'ascend'|'descend';projects?:string[];}
+export type MarketingLevel = 'group' | 'organization' | 'project';
+export interface TableQuery {level?: MarketingLevel;hierarchy?: boolean;kind:TableKind;filter:DashboardFilter;search:string;stage:string;page:number;pageSize:number;sortField:string;sortOrder:'ascend'|'descend';projects?:string[];}
 export interface BusinessRow extends ProjectDataRow {
- level?: 'group' | 'organization' | 'project';
+ level?: MarketingLevel;
  children?: BusinessRow[];
  nonTransaction?: number | null;
  feeUsage?: number | null;

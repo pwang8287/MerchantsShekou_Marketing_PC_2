@@ -38,3 +38,15 @@ test('顾问标题不重复项目，项目名称属性位于统计周期之后',
  assert.ok(!matrixTooltip(point,'2026-11','amount','project').includes('项目名称'));
  const escaped=matrixTooltip({...advisor,group:'<img src=x>'},'2026-11','amount','advisor');assert.ok(!escaped.includes('<img'));assert.ok(escaped.includes('&lt;img'));
 });
+
+test('项目和顾问营销费用提示使用万元、千分位和两位小数，保留实际零值',()=>{
+ for(const dimension of ['project','advisor'] as const){
+  for(const [fee,text] of [[1234.56,'1,234.56 万元'],[0,'0.00 万元']] as const){
+   const sample={...point,current:{...point.current,fee}};
+   const html=matrixTooltip(sample,'2026年11月','fee',dimension);
+   assert.ok(html.includes('气泡大小：营销费用'));
+   assert.ok(html.includes(text));
+   assert.ok(!matrixTooltip(sample,'2026年11月','amount',dimension).includes('营销费用'));
+  }
+ }
+});

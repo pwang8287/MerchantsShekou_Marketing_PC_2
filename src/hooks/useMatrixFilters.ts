@@ -8,7 +8,8 @@ import { filterRows,groupRows } from '../utils/metrics';
 import { compactMatrixRecords } from '../mocks/matrixData';
 import { splitAdvisorRecords } from '../mocks/advisors';
 
-export type BubbleSize='amount'|'contracts'|'cycle';
+import type { BubbleSize } from '../utils/matrixBubbleSize';
+export type { BubbleSize } from '../utils/matrixBubbleSize';
 export function useMatrixFilters(rows:MarketingPerformanceMetric[],filter:DashboardFilter){
  const [tier,setTier]=useState('全部'),[city,setCity]=useState(''),[stage,setStage]=useState('全部'),[size,setSize]=useState<BubbleSize>('amount'),[project,setProject]=useState(''),[search,setSearch]=useState('');
  const {selection,channelGroup,subChannel}=useMatrixChannelStore();

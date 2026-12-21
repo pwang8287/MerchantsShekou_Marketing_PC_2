@@ -38,7 +38,6 @@ export function ConversionComparison({rows,filter}: ComparisonProps) {
 
   function select(name?:string) {
     if (!name || name === '均值') return;
-    if (dimension === 'project') navigate(`/marketing-analysis/project/${encodeURIComponent(name)}`);
     if (dimension === 'organization') navigate(`/marketing-analysis/city/${encodeURIComponent(name)}`);
   }
 

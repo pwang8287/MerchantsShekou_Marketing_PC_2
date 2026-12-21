@@ -30,6 +30,24 @@ test('年度点击气泡不会生成轨迹或T-X标记；月度轨迹节点为�
    const filter=playbackEnabled?resolveStatisticsPeriod({...annual,periodType:'month',periodAnchor:'2026-11'},new Date(2026,10,11)):annual;
    const frames=buildMatrixFrames(records,filter,'project',6),snapshot=frames[frames.length-1].result,selected=snapshot.points[0].name;
    const state:MatrixPlaybackState={count:playbackEnabled?6:1,setCount:()=>{},selected,frame:playbackEnabled?1:0,playing:false,playbackEnabled,snapshot,allPoints:snapshot.points,points:playbackEnabled?matrixReplayPoints(snapshot.points,frames[1].result.points,selected):snapshot.points,history:frames.map(frame=>({month:frame.month,point:frame.result.points.find(point=>point.name===selected)})),select:()=>{},play:()=>{},seek:()=>{}};
+   for(const dimension of ['project','advisor'] as const){
+    const feeOption=matrixOption(state,'fee',[],dimension);
+    const scatter=(feeOption.series as ScatterSeriesOption[])[1];
+    const diameter=scatter.symbolSize as (value:unknown,params:{data:unknown})=>number;
+    const max=Math.max(1,...state.allPoints.map(point=>point.current.fee));
+    for(const point of state.points){
+     const expected=16+Math.sqrt(point.current.fee/max)*44;
+     assert.equal(diameter(null,{data:{point}}),expected);
+     const filtered=matrixOption({...state,points:[point]},'fee',[],dimension);
+     const filteredSize=(filtered.series as ScatterSeriesOption[])[1].symbolSize as typeof diameter;
+     assert.equal(filteredSize(null,{data:{point}}),expected);
+    }
+    if(playbackEnabled){
+     const playing=matrixOption({...state,playing:true},'fee',[],dimension);
+     const movingSize=(playing.series as ScatterSeriesOption[])[1].symbolSize as typeof diameter;
+     assert.equal(movingSize(null,{data:{point:state.points.find(p=>p.name===selected)}}),10);
+    }
+   }
    const option=matrixOption(state,'amount',[],'project');
    const series=option.series as [LineSeriesOption,ScatterSeriesOption];
    assert.equal(series[0].symbol,'circle');

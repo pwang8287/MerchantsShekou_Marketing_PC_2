@@ -6,7 +6,10 @@ import { token,bubblePalette,fontSize} from '../utils/theme';
 import { matrixTooltip } from './matrixTooltip';
 import { chartBase } from './common';
 import { matrixTemporalLabel } from '../utils/matrixTemporalLabel';
-function pointSize(point:GridPoint,size:BubbleSize){return size==='cycle'?point.dealCycle||0:point.current[size];}
+function pointSize(point:GridPoint,size:BubbleSize){
+ const value=size==='cycle'?point.dealCycle:point.current[size];
+ return value!=null && Number.isFinite(value)?Math.max(0,value):0;
+}
 export function matrixOption(state:MatrixPlaybackState,size:BubbleSize,cities:string[],dimension:'project'|'advisor'):EChartsOption{
  const colors=bubblePalette(),base=chartBase(),historyPointSize=Number.parseFloat(token('matrix-trajectory-point-size'));
  const max=Math.max(1,...(state.allPoints||state.points).map(point=>pointSize(point,size)));

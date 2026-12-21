@@ -1,4 +1,4 @@
-import dayjs from 'dayjs';
+import { formatStatisticsPeriod } from './statisticsPeriod';
 import type { DashboardFilter, MarketingPerformanceMetric } from '../types';
 import { filterRows, summarize } from './metrics';
 import { attributionPreviousFilter, type AttributionComparison } from './conversionAttribution';
@@ -54,6 +54,6 @@ export function expenseAttribution(rows:MarketingPerformanceMetric[], filter:Das
   const delta=Math.round((now.total-before.total)*100)/100;
   return {current:now.total,previous:before.total,delta,items,
     rate:before.total ? delta/before.total*100 : null,
-    previousLabel:dayjs(prior.period[1]).format('YYYY年MM月'),
-    currentLabel:dayjs(filter.period[1]).format('YYYY年MM月')};
+    previousLabel:formatStatisticsPeriod(prior),
+    currentLabel:formatStatisticsPeriod(filter)};
 }

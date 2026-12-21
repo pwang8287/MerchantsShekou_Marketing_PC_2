@@ -7,8 +7,7 @@ import type { DashboardFilter,StatisticsPeriodType } from '../types';
 export function useGlobalFilters(){
  const {filter,setFilter,status}=useDashboardStore(),location=useLocation(),navigate=useNavigate();
  const city=useMatch('/marketing-analysis/city/:organization')?.params.organization;
- const project=useMatch('/marketing-analysis/project/:project')?.params.project;
- useEffect(()=>{if(!project&&(filter.periodType==='quarter'||filter.periodType==='custom'))setFilter(changePeriodType(filter,'month'));},[project,filter,setFilter]);
+ useEffect(()=>{if(filter.periodType==='quarter'||filter.periodType==='custom')setFilter(changePeriodType(filter,'month'));},[filter,setFilter]);
  function organization(value:string){
   const next=selectOrganization(filter,value);setFilter(next);
   if(location.pathname==='/multi-analysis')return;
@@ -17,6 +16,5 @@ export function useGlobalFilters(){
  function reset(){setFilter(defaultFilter());if(location.pathname==='/multi-analysis')useMatrixChannelStore.getState().reset();if(city)navigate('/marketing-analysis');}
  function update(next:Partial<DashboardFilter>){setFilter(commitPeriod(filter,next));}
  function changeType(type:StatisticsPeriodType){setFilter(changePeriodType(filter,type));}
- function changeProject(value:string){navigate(`/marketing-analysis/project/${encodeURIComponent(value)}`);}
- return {filter,city,project,multidimensional:location.pathname==='/multi-analysis',loading:status==='loading',organization,reset,update,changeType,changeProject,back:()=>navigate('/marketing-analysis')};
+ return {filter,city,multidimensional:location.pathname==='/multi-analysis',loading:status==='loading',organization,reset,update,changeType};
 }

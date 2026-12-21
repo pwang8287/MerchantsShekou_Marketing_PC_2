@@ -1,54 +1,94 @@
 import { useMemo,useState,useEffect } from 'react';
-import { Button,Input,Radio,Dropdown,Checkbox,App } from 'antd';
-import { DownloadOutlined,SettingOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
+import { App } from 'antd';
+import type { TableProps } from 'antd';
 import { ProjectAttribution } from './ProjectAttribution';
 import type { DashboardFilter, MarketingPerformanceMetric } from '../types';
-import { type BusinessRow,type TableKind } from '../api/table';
+import type { BusinessRow,TableKind,MarketingLevel,TableQuery } from '../api/table';
 import { useBusinessTable } from '../hooks/useBusinessTable';
-import { businessColumns } from './BusinessColumns';
+import { useMarketingSelection } from '../hooks/useMarketingSelection';
+import { businessColumns,levelNames } from './BusinessColumns';
 import { compactSortColumns } from './CompactSortColumns';
 import { Panel } from './Panel';
 import { ContainedTable } from './ContainedTable';
 import { DataState } from './DataState';
 import { downloadBusinessCsv } from '../utils/businessCsv';
-import { marketingPathRows } from '../utils/marketingRows';
-import { useMarketingTree } from '../hooks/useMarketingTree';
 import { AdvisorDrawer } from './AdvisorDrawer';
 import { BusinessDataTabs } from './BusinessDataTabs';
-interface BusinessTableProps {projectRows?:MarketingPerformanceMetric[];filter:DashboardFilter;kind?:TableKind;projects?:string[];tabs?:boolean;benchmark:number;}
-const stages=[{label:'全部',value:'全部'},{label:'新盘',value:'新开盘'},{label:'持销',value:'持续销售'},{label:'尾盘',value:'尾盘'},{label:'未开盘',value:'未开盘'}];
-export function BusinessTable({projectRows,filter,kind='project',projects,tabs,benchmark}:BusinessTableProps){
- const [active,setActive]=useState<TableKind>(kind),[search,setSearch]=useState(''),[stage,setStage]=useState('全部'),[page,setPage]=useState(1),[pageSize,setPageSize]=useState(20),[sort,setSort]=useState({sortField:'amount',sortOrder:'descend' as 'ascend'|'descend'}),[hidden,setHidden]=useState<string[]>([]),[advisor,setAdvisor]=useState<BusinessRow|null>(null);
- const navigate=useNavigate(),{message}=App.useApp();const query={kind:active,hierarchy:active==='project'||undefined,filter,search,stage,page,pageSize,...sort,projects};
- const {items,total,loading,error,retry}=useBusinessTable(query);
- useEffect(()=>setPage(1),[search,stage,filter,active,projects]);
- const allColumns=useMemo(()=>businessColumns({kind:active,year:filter.periodType==='year',benchmark,open:row=>active==='project'?navigate(`/marketing-analysis/project/${encodeURIComponent(row.name)}`):setAdvisor(row)}),[active,filter.periodType,benchmark,navigate]);
- const columns=useMemo(()=>compactSortColumns(allColumns,sort).filter(col=>!hidden.includes(String(col.key))),[allColumns,hidden,sort]);
- const scopeKey=JSON.stringify([filter.organizationLabel,filter.organization,filter.organizationNames,filter.city,filter.region,filter.project,stage,page]);
- const tree=useMarketingTree(items,search,scopeKey);
- const analysisRows=useMemo(()=>{
-   if(!projectRows || !tree.current?.children?.length || (!search && stage==='全部'))return projectRows;
-   const names=new Set(marketingPathRows(tree.current.children).filter(({row})=>!row.children?.length).map(({row})=>row.name));
-   return projectRows.filter(row=>names.has(row.project));
- },[projectRows,tree.current,search,stage]);
- const title=active==='project'?'营销数据明细':active==='self'?'自渠数据':'顾问清单';
- async function download(){
-   try{await downloadBusinessCsv(query,title,allColumns);}
-   catch{void message.error('导出失败，请重试');}
- }
- const expand=active==='project' && tree.hasParents &&
-   <Button onClick={tree.toggleAll}>{tree.allOpen?'全部收起':'全部展开'}</Button>;
- const tools=<div className="table-tools"><Input.Search aria-label="名称搜索" allowClear className="search-input" placeholder={active==='project'?'搜索项目名称':'搜索顾问或项目名称'} value={search} onChange={event=>setSearch(event.target.value)}/>{active==='project'&&<Radio.Group className="table-stages" value={stage} options={stages} optionType="button" size="small" onChange={event=>setStage(event.target.value)}/>}
- <div className="table-actions">{expand}<Dropdown trigger={['click']} popupRender={()=> <div className="panel flex flex-col gap-2">{allColumns.map(col=><Checkbox disabled={active==='project'&&col.key==='name'} key={String(col.key)} checked={!hidden.includes(String(col.key))} onChange={event=>setHidden(event.target.checked?hidden.filter(key=>key!==String(col.key)):[...hidden,String(col.key)])}>{String(col.title)}</Checkbox>)}</div>}><Button icon={<SettingOutlined/>}>列设置</Button></Dropdown><Button icon={<DownloadOutlined/>} onClick={()=>void download()}>导出 CSV</Button></div></div>;
- const table=<Panel className="business-table" title={tabs?undefined:title} extra={tabs?undefined:tools}>{tabs&&<BusinessDataTabs value={active} onChange={setActive} extra={tools}/>}
- <DataState error={error} retry={retry}><ContainedTable<BusinessRow> rowKey="id" size="small" columns={columns} dataSource={items} loading={loading} tableLayout="auto" scrollX="max-content" expandable={projectRows?tree.expandable:undefined}
- onRow={projectRows?tree.onRow:undefined} rowClassName={projectRows?tree.rowClassName:undefined} pageSticky pagination={{current:page,pageSize,total,showSizeChanger:true,showTotal:value=>tree.hasParents?`共 ${value} 个城市群`:`共 ${value} 条`}} onChange={(pagination,_filters,sorter)=>{setPage(pagination.current||1);setPageSize(pagination.pageSize||20);if(!Array.isArray(sorter)&&sorter.order)setSort({sortField:String(sorter.columnKey),sortOrder:sorter.order});}}/></DataState>
- <AdvisorDrawer row={advisor} filter={filter} onClose={()=>setAdvisor(null)}/></Panel>;
- if(!analysisRows)return table;
- return <div className="project-analysis">
-   {table}
-   <ProjectAttribution rows={analysisRows} filter={filter} selection={tree.current}
-     loading={loading} error={error} retry={retry}/>
- </div>;
+import { BusinessTableTools } from './BusinessTableTools';
+import { SectionTabs } from './SectionTabs';
+
+interface BusinessTableProps {
+  projectRows?:MarketingPerformanceMetric[]; filter:DashboardFilter; kind?:TableKind;
+  projects?:string[]; tabs?:boolean; benchmark:number;
+}
+const levels:MarketingLevel[]=['group','organization','project'];
+const levelTabs=levels.map(key=>({key,label:levelNames[key]}));
+
+function useTableView({filter,kind='project',projects,benchmark}:BusinessTableProps){
+  const [active,setActive]=useState(kind);
+  const [level,setLevel]=useState<MarketingLevel>('group');
+  const [search,setSearch]=useState(''),[stage,setStage]=useState('全部');
+  const [page,setPage]=useState(1),[pageSize,setPageSize]=useState(20);
+  const [sort,setSort]=useState<Pick<TableQuery,'sortField'|'sortOrder'>>({sortField:'amount',sortOrder:'descend'});
+  const [hidden,setHidden]=useState<string[]>([]),[advisor,setAdvisor]=useState<BusinessRow|null>(null);
+  const {message}=App.useApp();
+  const marketing=active==='project';
+  const query:TableQuery={kind:active,level:marketing?level:undefined,filter,search,stage,page,pageSize,...sort,projects};
+  const result=useBusinessTable(query);
+  useEffect(()=>setPage(1),[filter,projects,active]);
+  const allColumns=useMemo(()=>businessColumns({kind:active,level,year:filter.periodType==='year',benchmark,
+    open:setAdvisor
+  }),[active,level,filter.periodType,benchmark]);
+  const columns=useMemo(()=>compactSortColumns(allColumns,sort).filter(col=>!hidden.includes(String(col.key))),
+    [allColumns,hidden,sort]);
+  const title=marketing?'营销数据明细-'+levelNames[level]:active==='self'?'自渠数据':'顾问清单';
+  async function download(){
+    try{await downloadBusinessCsv(query,title,allColumns);}
+    catch{void message.error('导出失败，请重试');}
+  }
+  function changeLevel(next:MarketingLevel){
+    setLevel(next);setSearch('');setStage('全部');setPage(1);
+  }
+  const onChange:TableProps<BusinessRow>['onChange']=(pagination,_filters,sorter)=>{
+    setPage(pagination.current||1);setPageSize(pagination.pageSize||20);
+    if(!Array.isArray(sorter)&&sorter.order)setSort({sortField:String(sorter.columnKey),sortOrder:sorter.order});
+  };
+  const tools=<BusinessTableTools query={query} columns={allColumns} hidden={hidden} setHidden={setHidden}
+    search={text=>{setSearch(text);setPage(1);}} stage={value=>{setStage(value);setPage(1);}} download={download}/>;
+  return {result,query,level,active,setActive,changeLevel,tools,columns,advisor,setAdvisor,title,onChange};
+}
+
+export function BusinessTable(props:BusinessTableProps){
+  const {projectRows,filter,tabs}=props;
+  const view=useTableView(props);
+  const {result,query,level,tools}=view;
+  const {items,total,loading,error,retry}=result;
+  const scope=JSON.stringify([level,filter.organizationLabel,filter.organization,filter.organizationNames,
+    filter.city,filter.region,filter.project,query.search,query.stage,query.page]);
+  const selection=useMarketingSelection(items,scope);
+  const table=<DataState error={error} retry={retry}>
+    <ContainedTable<BusinessRow> key={level} rowKey="id" size="small" columns={view.columns}
+      dataSource={items} loading={loading} tableLayout="auto" scrollX="max-content"
+      onRow={projectRows?selection.onRow:undefined} rowClassName={projectRows?selection.rowClassName:undefined}
+      pageSticky={!projectRows} bodyHeightToken={projectRows?'marketing-table-height':undefined}
+      pagination={{current:query.page,pageSize:query.pageSize,total,showSizeChanger:true,showTotal:value=>`共 ${value} 条`}}
+      onChange={view.onChange}/>
+  </DataState>;
+  if(!projectRows)return <Panel className="business-table" title={tabs?undefined:view.title} extra={tabs?undefined:tools}>
+    {tabs&&<BusinessDataTabs value={view.active} onChange={view.setActive} extra={tools}/>}
+    {table}
+    <AdvisorDrawer row={view.advisor} filter={filter} onClose={()=>view.setAdvisor(null)}/>
+  </Panel>;
+  return <Panel title="营销数据明细及归因分析" subtitle="点击数据行查看归因分析，再次点击恢复整体分析">
+    <div className="project-analysis">
+      <section className="business-table min-w-0">
+        <SectionTabs<MarketingLevel> ariaLabel="营销数据明细维度" compact value={level}
+          items={levelTabs} onChange={view.changeLevel}/>
+        {tools}
+        {table}
+      </section>
+      <ProjectAttribution rows={projectRows} filter={filter} selection={selection.current}
+        loading={loading} error={error} retry={retry}/>
+    </div>
+  </Panel>;
 }
