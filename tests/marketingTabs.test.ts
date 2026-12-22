@@ -57,12 +57,13 @@ test('行选择可取消，页签切换后不恢复上次的高亮',()=>{
   assert.equal(seen.at(-1),'');
 });
 
-test('项目名称仅展示文本，不提供详情跳转按钮',()=>{
+test('项目名称拆分城市后仅展示文本，不提供详情跳转按钮',()=>{
   const project=queryMockTable({...query,level:'project'}).items[0];
   const [column]=businessColumns({level:'project',kind:'project',year:false,benchmark:0,open:()=>assert.fail()});
   if(!('render' in column) || !column.render)assert.fail('缺少项目名称列');
   const cell=column.render(project.name,project,0);
   const html=renderToString(createElement('div',null,cell as import('react').ReactNode));
-  assert.ok(html.includes(project.name));
+  assert.ok(html.includes(project.name.replace(`${project.city}·`,'')));
+  assert.ok(!html.includes(project.city));
   assert.doesNotMatch(html,/<button|<a\s|项目详情/);
 });
