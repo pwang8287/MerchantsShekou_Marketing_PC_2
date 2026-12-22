@@ -10,6 +10,7 @@ import { filterRows, summarize, fmt } from '../utils/metrics';
 import { ComparisonBadge } from './ComparisonBadge';
 import { KpiValue } from './KpiValue';
 import { KpiTrendPopover } from './KpiTrendPopover';
+import { token } from '../utils/theme';
 
 interface Props { rows: MarketingPerformanceMetric[]; filter: DashboardFilter; grouped?: boolean }
 export function SalesExpenseCard({rows,filter,grouped}:Props) {
@@ -34,6 +35,6 @@ export function SalesExpenseCard({rows,filter,grouped}:Props) {
         value={feeRate===null?'—':fmt(feeRate,2)} unit={feeRate===null?'':'%'}/>}
     </div>
     <div className="kpi-comparisons"><span className="kpi-comparison-item"><span className="caption">同比</span><ComparisonBadge value={comparisonChange(current,previous)}/></span><span className="kpi-comparison-item"><span className="caption">环比</span><ComparisonBadge value={comparisonChange(current,previousMonth)}/></span></div>
-    <div className="sales-expense-progresses"><div className="kpi-progress"><div className="kpi-progress-line"><span>{prefix}销售费用使用进度</span><strong className="numeric">{feeProgress===null?'—':fmt(feeProgress,1)+'%'}</strong></div><Progress className="sales-expense-progress" percent={Math.min(100,Math.max(0,feeProgress??0))} showInfo={false} strokeColor="var(--metric-color)" size="small"/></div></div>
+    <div className="sales-expense-progresses"><div className="kpi-progress"><div className="kpi-progress-line"><span>{prefix}销售费用使用进度</span><strong className={`numeric ${feeProgress !== null && feeProgress > 100 ? 'budget-progress-warning' : ''}`}>{feeProgress===null?'—':fmt(feeProgress,1)+'%'}</strong></div><Progress className="sales-expense-progress" percent={Math.min(100,Math.max(0,feeProgress??0))} showInfo={false} strokeColor={feeProgress !== null && feeProgress > 100 ? token('color-progress-warning') : 'var(--metric-color)'} size="small"/></div></div>
   </article>;
 }

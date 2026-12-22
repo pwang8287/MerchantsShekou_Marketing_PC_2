@@ -13,9 +13,9 @@ export function buildAdvisorReceptionMatrix(
   yMetric: MatrixYMetric = 'dailyPeople',
 ) {
   const days=statisticsDays(filter);
-  const yValue=(row:AggregateRow)=>yMetric==='feeRate'?row.fee/row.amount*100:row.visitPeople/days;
+  const yValue=(row:AggregateRow)=>yMetric==='feeRate'?row.fee/row.amount*100:yMetric==='contractCost'?row.fee*10000/row.contracts:row.visitPeople/days;
   const groups = groupRows(filterRows(rows, filter), dimension);
-  const eligible=(row:AggregateRow)=>row.visitPeople>0 && Number.isFinite(yValue(row));
+  const eligible=(row:AggregateRow)=>row.visitPeople>0 && (yMetric!=='contractCost'||row.contracts>0) && Number.isFinite(yValue(row));
   const valid = groups.filter(eligible);
   const xScale=buildMatrixAxis(valid.map(row=>row.contracts/row.visitPeople*100),matrixAxisInset.x);
   const yScale=buildMatrixAxis(valid.map(yValue));
@@ -46,7 +46,7 @@ export function buildAdvisorReceptionMatrix(
       .map((row) => ({
         name: row.name,
         group: row.records[0].project,
-        reason: row.visitPeople ? '缺少有效的签约金额或费用，无法计算营销费率' : '接待人数为零，无法计算转化率',
+        reason: row.visitPeople ? yMetric==='contractCost' ? '缺少有效的签约套数或营销费用，无法计算单套签约成本' : '缺少有效的签约金额或费用，无法计算营销费率' : '接待人数为零，无法计算转化率',
       })),
     cells,
     previousPeriod: filter.period,

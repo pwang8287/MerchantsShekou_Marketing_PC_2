@@ -13,7 +13,7 @@ export function matrixAxes(xEdges:number[],yEdges:number[],yMetric:MatrixYMetric
  return {grid:{left:76,right:28,top:38,bottom:76},
   graphic:[{id:'matrix-x-title',type:'text',right:28,bottom:18,silent:true,style:{text:'X · 到访至签约转化率（%）',fill:token('color-text'),fontFamily:token('font-sans'),fontSize:fontSize('xs'),fontWeight:600}}],
   xAxis:{...axis,axisLabel:{...label,hideOverlap:true,formatter:(value:number)=>`${fmt(xEdges[Math.round(value)]??0,1)}%`}},
-  yAxis:{...axis,position:'left',name:yMetric==='feeRate'?'Y · 营销费率（%）':'Y · 日均接待人数（人/日）',nameGap:18,nameTextStyle:{...name,align:'left',padding:[0,0,0,-54]},axisLabel:{...label,formatter:(value:number)=>fmt(yEdges[Math.round(value)]??0,2)+(yMetric==='feeRate'?'%':'')}}};
+  yAxis:{...axis,position:'left',name:yMetric==='feeRate'?'Y · 营销费率（%）':yMetric==='contractCost'?'Y · 单套签约成本（元/套）':'Y · 日均接待人数（人/日）',nameGap:18,nameTextStyle:{...name,align:'left',padding:[0,0,0,-54]},axisLabel:{...label,formatter:(value:number)=>fmt(yEdges[Math.round(value)]??0,2)+(yMetric==='feeRate'?'%':yMetric==='contractCost'?'':'')}}};
 }
 export function matrixBackground(yMetric:MatrixYMetric='dailyPeople'):ScatterSeriesOption{
  const fills=['color-matrix-risk-bg','color-matrix-neutral-bg','color-matrix-good-bg'];

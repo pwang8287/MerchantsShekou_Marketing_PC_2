@@ -7,7 +7,7 @@ import { simulatedDealCycle } from '../utils/dealCycle';
 import type { TableQuery,BusinessRow,TableResult } from '../api/table';
 function decorate(row:ReturnType<typeof buildProjectDataRows>[number],kind:TableQuery['kind']):BusinessRow{
  const visits=Math.round(row.visitPeople*.62),contracts=Math.round(row.contracts*.65);
- return {...row,id:JSON.stringify([row.name,row.records[0]?.project]),project:row.records[0]?.project||'',revisitRate:row.visitPeople?34+(row.visitPeople%24):null,dealCycle:simulatedDealCycle(row.records),recommendedVisits:visits,recommendedContracts:contracts,referralConversion:visits?contracts/visits*100:null};
+ return {...row,id:JSON.stringify([row.name,row.records[0]?.project]),project:row.records[0]?.project||'',city:row.records[0]?.city||'',revisitRate:row.visitPeople?34+(row.visitPeople%24):null,dealCycle:simulatedDealCycle(row.records),recommendedVisits:visits,recommendedContracts:contracts,referralConversion:visits?contracts/visits*100:null};
 }
 function marketingLevelRows(rows:BusinessRow[],query:TableQuery) {
  const tree=marketingTree(rows,query);

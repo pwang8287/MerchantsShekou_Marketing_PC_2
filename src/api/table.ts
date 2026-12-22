@@ -9,7 +9,7 @@ export interface BusinessRow extends ProjectDataRow {
  nonTransaction?: number | null;
  feeUsage?: number | null;
  nonTransactionUsage?: number | null;
- id:string;project:string;revisitRate:number|null;dealCycle:number|null;recommendedVisits:number;recommendedContracts:number;referralConversion:number|null; }
+ id:string;project:string;city?:string;revisitRate:number|null;dealCycle:number|null;recommendedVisits:number;recommendedContracts:number;referralConversion:number|null; }
 export interface TableResult {items:BusinessRow[];total:number;}
 export async function fetchTable(query:TableQuery):Promise<TableResult>{
  if(import.meta.env.VITE_USE_MOCK!=='false'){const {queryMockTable}=await import('../mocks/tableService');return queryMockTable(query);}

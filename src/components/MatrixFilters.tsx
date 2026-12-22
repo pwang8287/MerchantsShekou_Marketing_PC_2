@@ -13,6 +13,7 @@ const sizes = bubbleSizeOptions.map(({value,label}) => ({
 const yOptions: {value:MatrixYMetric;label:React.ReactNode}[] = [
  {value:'dailyPeople',label:yMetricLabels.dailyPeople},
  {value:'feeRate',label:<ProjectOnlyLabel label={yMetricLabels.feeRate}/>},
+ {value:'contractCost',label:<ProjectOnlyLabel label={yMetricLabels.contractCost}/>},
 ];
 const tiers=['全部','一线城市','新一线城市','二线城市','三四线城市'];
 export function MatrixFilters({state}:{state:MatrixFiltersState}){

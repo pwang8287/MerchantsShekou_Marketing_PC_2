@@ -4,6 +4,11 @@ export function formatProjectMetric(value:number|null|undefined,unit:string,digi
  if(value==null||!Number.isFinite(value))return '-';
  return `${fmt(value,digits)}${unit==='%'?'':' '}${unit}`;
 }
+export function formatProjectName(name:string,city?:string):string{
+ if(!city)return name;
+ const prefix=`${city}·`;
+ return name.startsWith(prefix)?name.slice(prefix.length):name;
+}
 export function projectExportHeader(title:string,key:string):string{
  const unit=['monthlyCompletion','feeUsage','nonTransactionUsage'].includes(key)?'%':projectDataColumns.find(column=>column.key===key)?.unit;
  return unit?`${title}（${unit}）`:title;

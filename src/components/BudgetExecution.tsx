@@ -7,13 +7,14 @@ type Budget = NonNullable<ReturnType<typeof periodBudget>>;
 function BudgetLine({item}:{item:Budget['items'][number]}) {
   const {name,actual,plan,percent,color} = item;
   const display = percent===null ? '—' : fmt(percent,2)+'%';
+  const progressColor = percent !== null && percent > 100 ? token('color-progress-warning') : token(color);
   return <div>
     <div className="flex items-center gap-3">
       <span>{name}</span>
       <span className="caption ml-auto">{fmt(actual,2)} / {fmt(plan,2)} 万元</span>
-      <strong className="font-semibold text-right">{display}</strong>
+      <strong className={`font-semibold text-right ${percent !== null && percent > 100 ? 'budget-progress-warning' : ''}`}>{display}</strong>
     </div>
-    <Progress percent={percent??0} showInfo={false} strokeColor={token(color)}
+    <Progress percent={Math.min(100,Math.max(0,percent??0))} showInfo={false} strokeColor={progressColor}
       trailColor={token('color-canvas')} aria-label={name} aria-valuetext={display}/>
   </div>;
 }

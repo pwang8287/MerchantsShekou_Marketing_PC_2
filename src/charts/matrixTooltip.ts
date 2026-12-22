@@ -8,7 +8,8 @@ function row(label:string,value:string,highlight=false,tone?:GridCell['tone']){
  return `<div class="matrix-tooltip-row"><span class="matrix-tooltip-label">${escape(label)}</span><span class="matrix-tooltip-value ${highlight?'highlight':''} ${regionClass}">${escape(value)}</span></div>`;
 }
 export function matrixTooltip(point:GridPoint,month:string,size:BubbleSize,dimension:'project'|'advisor'='project',yMetric:MatrixYMetric='dailyPeople'):string{
- const yLabel=row(yMetricLabels[yMetric],fmt(point.y,2)+(yMetric==='feeRate'?'%':' 人/日'));
+ const yUnit=yMetric==='feeRate'?'%':yMetric==='contractCost'?' 元/套':' 人/日';
+ const yLabel=row(yMetricLabels[yMetric],fmt(point.y,2)+yUnit);
  const sizeName=bubbleSizeLabels[size];
  const fee=size==='fee'?row(sizeName,Number.isFinite(point.current.fee)?`${fmt(point.current.fee,2)} 万元`:'—'):'';
  const name=dimension==='advisor'?(point.records[0]?.advisor||'未分配顾问'):point.name;
