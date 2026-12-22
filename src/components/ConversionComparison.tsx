@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Select } from 'antd';
 import { SortDescendingOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
 import type { DashboardFilter, MarketingPerformanceMetric } from '../types';
 import { channelRankingDimensions, type ChannelRankingDimension } from '../utils/channelRanking';
 import { conversionComparisonOption, conversionFields } from '../charts/conversionComparison';
@@ -25,7 +24,6 @@ const feeOptions = expenseFields.map(field => ({
 }));
 
 export function ConversionComparison({rows,filter}: ComparisonProps) {
-  const navigate = useNavigate();
   const options = channelRankingDimensions(filter);
   const [selected,setSelected] = useState<ChannelRankingDimension>(options[0]);
   const [view,setView] = useState<View>('conversion');
@@ -35,11 +33,6 @@ export function ConversionComparison({rows,filter}: ComparisonProps) {
   const sort = sorts[view];
   const option = useMemo(() => conversionComparisonOption(rows,dimension,sort,expense,mock),
     [rows,dimension,sort,expense]);
-
-  function select(name?:string) {
-    if (!name || name === '均值') return;
-    if (dimension === 'organization') navigate(`/marketing-analysis/city/${encodeURIComponent(name)}`);
-  }
 
   const tools = <div className="flex flex-wrap gap-3 items-center">
     <span className="caption">排序字段</span>
@@ -55,7 +48,7 @@ export function ConversionComparison({rows,filter}: ComparisonProps) {
     <SectionTabs ariaLabel="营销对比分析" value={view} items={tabs} onChange={setView} extra={tools}/>
     {expense && !mock && <p className="caption">当前数据源未提供成交费用和非成交费用明细。</p>}
     <DataState empty={!rows.length}>
-      <BaseChart option={option} onClick={event => select(event.name)}/>
+      <BaseChart option={option}/>
     </DataState>
   </Panel>;
 }

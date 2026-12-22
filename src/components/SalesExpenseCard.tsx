@@ -19,6 +19,7 @@ export function SalesExpenseCard({rows,filter,grouped}:Props) {
   const {fee:current,amount}=summarize(filterRows(rows,filter));
   const feeRate=amount ? current / amount * 100 : null;
   const prefix=statisticsPeriodPrefix(filter.periodType);
+  const yearly=filter.periodType==='year';
   const prior=filterRows(rows,attributionPreviousFilter(filter,'yoy'));
   const previous=summarize(prior).fee;
   const previousMonth=summarize(filterRows(rows,attributionPreviousFilter(filter,'mom'))).fee;
@@ -34,7 +35,7 @@ export function SalesExpenseCard({rows,filter,grouped}:Props) {
       {!grouped && <KpiValue label={prefix+'营销费率'} note="所选周期销售费用 ÷ 同期签约金额 × 100%"
         value={feeRate===null?'—':fmt(feeRate,2)} unit={feeRate===null?'':'%'}/>}
     </div>
-    <div className="kpi-comparisons"><span className="kpi-comparison-item"><span className="caption">同比</span><ComparisonBadge value={comparisonChange(current,previous)}/></span><span className="kpi-comparison-item"><span className="caption">环比</span><ComparisonBadge value={comparisonChange(current,previousMonth)}/></span></div>
+    <div className="kpi-comparisons"><span className="kpi-comparison-item"><span className="caption">同比</span><ComparisonBadge value={comparisonChange(current,previous)}/></span>{!yearly&&<span className="kpi-comparison-item"><span className="caption">环比</span><ComparisonBadge value={comparisonChange(current,previousMonth)}/></span>}</div>
     <div className="sales-expense-progresses"><div className="kpi-progress"><div className="kpi-progress-line"><span>{prefix}销售费用使用进度</span><strong className={`numeric ${feeProgress !== null && feeProgress > 100 ? 'budget-progress-warning' : ''}`}>{feeProgress===null?'—':fmt(feeProgress,1)+'%'}</strong></div><Progress className="sales-expense-progress" percent={Math.min(100,Math.max(0,feeProgress??0))} showInfo={false} strokeColor={feeProgress !== null && feeProgress > 100 ? token('color-progress-warning') : 'var(--metric-color)'} size="small"/></div></div>
   </article>;
 }
