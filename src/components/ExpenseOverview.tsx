@@ -46,7 +46,8 @@ export function ExpenseOverview({rows,filter,filtered}:ReturnType<typeof useDash
         </DataState>
         <div className="budget-heading"><h3>费用预算执行进度</h3></div>
         <DataState empty={!budget}>
-          {budget && <BudgetExecution budget={budget} showSalesFee={filter.periodType!=='month'}/>}
+          {budget && <BudgetExecution budget={budget}
+            showSalesFee={filter.periodType!=='month' && filter.periodType!=='year'}/>} 
         </DataState>
       </div>
       <ExpenseAttribution rows={rows} filter={scope} selected={bySubject?active:''} selectionLabel={active}/>
